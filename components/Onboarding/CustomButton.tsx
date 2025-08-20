@@ -65,7 +65,7 @@ const CustomButton = ({
 
   const router = useRouter();
   const homePage = () => {
-    router.navigate("/(tabs)/dashboard");
+    router.push("/(tabs)/dashboard");
   };
 
   return (

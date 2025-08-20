@@ -1,3 +1,4 @@
+import { AuthProvider } from "@/contexts/authContext";
 import { Stack } from "expo-router";
 
 const StackLayout = () => {
@@ -9,5 +10,9 @@ const StackLayout = () => {
 };
 
 export default function RootLayout() {
-  return <StackLayout />;
+  return (
+    <AuthProvider>
+      <StackLayout />
+    </AuthProvider>
+  );
 }

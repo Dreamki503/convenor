@@ -1,16 +1,15 @@
-import { spacingY } from "@/constants/theme";
+import { colors, spacingY } from "@/constants/theme";
+import { verticalScale } from "@/utils/styling";
 import { BottomTabBarProps } from "@react-navigation/bottom-tabs";
 import * as Icons from "phosphor-react-native";
 import React from "react";
-import { StyleSheet, TouchableOpacity, View } from "react-native";
+import { Platform, StyleSheet, TouchableOpacity, View } from "react-native";
 import Animated, {
   FadeIn,
   FadeOut,
   LinearTransition,
 } from "react-native-reanimated";
 
-const PRIMARY_COLOR = "#03369D";
-const SECONDARY_COLOR = "#DFE3FF";
 const AnimatedTouchableOpacity =
   Animated.createAnimatedComponent(TouchableOpacity);
 
@@ -22,13 +21,13 @@ const AnimatedTabs = ({
   const getIconByRouteName = (routeName: string, color: string) => {
     switch (routeName) {
       case "dashboard":
-        return <Icons.HouseIcon size={18} color={color} />;
+        return <Icons.HouseIcon size={30} color={color} />;
       case "inbox":
-        return <Icons.MailboxIcon size={18} color={color} />;
+        return <Icons.MailboxIcon size={30} color={color} />;
       case "profile":
-        return <Icons.UserIcon size={18} color={color} />;
+        return <Icons.UserIcon size={30} color={color} />;
       default:
-        return <Icons.HouseIcon size={18} color={color} />;
+        return <Icons.HouseIcon size={30} color={color} />;
     }
   };
   return (
@@ -63,12 +62,12 @@ const AnimatedTabs = ({
             onPress={onPress}
             style={[
               styles.tabItem,
-              { backgroundColor: isFocused ? SECONDARY_COLOR : "transparent" },
+              { backgroundColor: isFocused ? colors.lightBlue : "transparent" },
             ]}
           >
             {getIconByRouteName(
               route.name,
-              isFocused ? PRIMARY_COLOR : SECONDARY_COLOR
+              isFocused ? colors.primary : colors.lightBlue
             )}
             {isFocused && (
               <Animated.Text
@@ -90,33 +89,26 @@ export default AnimatedTabs;
 
 const styles = StyleSheet.create({
   container: {
-    position: "absolute",
     flexDirection: "row",
-    justifyContent: "center",
+    justifyContent: "space-around",
     alignItems: "center",
-    width: "70%",
-    backgroundColor: PRIMARY_COLOR,
-    alignSelf: "center",
-    bottom: spacingY._20,
-    borderRadius: 40,
-    paddingHorizontal: 12,
-    paddingVertical: 15,
-    elevation: 9,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 5 },
-    shadowOpacity: 0.3,
-    shadowRadius: 5,
+    width: "100%",
+    height: Platform.OS == "ios" ? verticalScale(73) : verticalScale(55),
+    backgroundColor: colors.white,
+    borderTopColor: colors.graylight,
+    borderTopWidth: 0.5,
   },
   tabItem: {
+    marginBottom: Platform.OS == "ios" ? spacingY._10 : spacingY._5,
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
-    height: 36,
+    // height: 36,
     paddingHorizontal: 14,
-    borderRadius: 30,
+    borderRadius: 25,
   },
   text: {
-    color: PRIMARY_COLOR,
+    color: colors.primary,
     marginLeft: 8,
     fontWeight: "500",
   },

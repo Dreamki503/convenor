@@ -7,7 +7,7 @@ export default function index() {
   const router = useRouter();
   useEffect(() => {
     setTimeout(() => {
-      router.push("/onboarding");
+      router.push("/(auth)/onboarding");
     }, 2000);
   }, []);
   return (

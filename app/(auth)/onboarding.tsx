@@ -3,7 +3,7 @@ import Pagination from "@/components/Onboarding/Pagination";
 import RenderItem from "@/components/Onboarding/RenderItem";
 import ScreenWrapper from "@/components/ScreenWrapper";
 import data from "@/constants/onboardingData";
-import { spacingX, spacingY } from "@/constants/theme";
+import { colors, spacingX, spacingY } from "@/constants/theme";
 import { OnboardingData } from "@/types";
 import React from "react";
 import { FlatList, StyleSheet, View, ViewToken } from "react-native";
@@ -32,7 +32,7 @@ const onboarding = () => {
     },
   });
   return (
-    <ScreenWrapper style={styles.container}>
+    <ScreenWrapper style={{ backgroundColor: colors.lightBlue }}>
       <Animated.FlatList
         ref={flastListRef}
         onScroll={onScroll}
@@ -64,9 +64,6 @@ const onboarding = () => {
 export default onboarding;
 
 const styles = StyleSheet.create({
-  container: {
-    // backgroundColor: "#F8E9B0",
-  },
   bottomContainer: {
     flexDirection: "row",
     justifyContent: "space-between",

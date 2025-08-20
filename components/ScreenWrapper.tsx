@@ -9,10 +9,7 @@ const ScreenWrapper = ({ style, children }: ScreenWrapperProps) => {
   let paddingTop = Platform.OS == "ios" ? height * 0.06 : 50;
   return (
     <View
-      style={[
-        { paddingTop, flex: 1, backgroundColor: colors.lightBlue },
-        style,
-      ]}
+      style={[{ paddingTop, flex: 1, backgroundColor: colors.light }, style]}
     >
       <StatusBar
         backgroundColor="transparent"

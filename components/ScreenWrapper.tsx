@@ -14,7 +14,7 @@ const ScreenWrapper = ({ style, children }: ScreenWrapperProps) => {
       <StatusBar
         backgroundColor="transparent"
         translucent
-        barStyle="light-content"
+        barStyle="dark-content"
       />
       {children}
     </View>

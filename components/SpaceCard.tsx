@@ -1,0 +1,72 @@
+import { colors, radius, spacingX, spacingY } from "@/constants/theme";
+import { SpaceProps } from "@/types";
+import { verticalScale } from "@/utils/styling";
+import { Image } from "expo-image";
+import * as Icons from 'phosphor-react-native';
+import React from "react";
+import { StyleSheet, TouchableOpacity, View } from "react-native";
+import Typo from "./Typo";
+
+const SpaceCard = ({ title, image, onPress }: SpaceProps) => {
+  return (
+    <TouchableOpacity style={styles.card} onPress={onPress}>
+      <View style={styles.imageContainer}>
+        <Image
+          source={image}
+          style={styles.image}
+          contentFit="cover"
+          transition={100}
+          //   accessibilityLabel={`${title}`}
+        />
+      </View>
+      <View style={styles.spaceContent}>
+        <View style={{
+          alignSelf: 'center',
+          padding: verticalScale(10),
+          marginRight: spacingX._5,
+          backgroundColor: colors.lightBlue,
+          borderRadius: 100,
+        }}>
+        <Icons.HashIcon size={20} color={colors.darkBlue} weight="bold" />
+        </View>
+        <Typo size={20} fontWeight={"600"} style={{alignSelf: 'center', color: colors.gray}}>
+          {title}
+        </Typo>
+      </View>
+    </TouchableOpacity>
+  );
+};
+
+export default SpaceCard;
+
+const styles = StyleSheet.create({
+  card: {
+    width: verticalScale(300),
+    height: verticalScale(250),
+    backgroundColor: colors.white,
+    borderRadius: radius._20,
+    marginBottom: spacingY._10,
+    marginRight: spacingX._15,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.15,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  imageContainer: {
+    position: "relative",
+    width: "100%",
+    aspectRatio: 16 / 9,
+    overflow: "hidden",
+  },
+  image: {
+    width: "100%",
+    height: "100%",
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+  },
+  spaceContent: {
+    padding: verticalScale(20),
+    flexDirection: 'row',
+  },
+});

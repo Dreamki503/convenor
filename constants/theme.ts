@@ -2,10 +2,10 @@ import { scale, verticalScale } from "@/utils/styling";
 
 export const colors = {
     primary: "#1153ED",
-    light: "#F2F4F7",
+    light: "#F8F9FA",
     lightBlue: "#DFE3FF",
     darkBlue: "#03369D",
-    white: '#ffff',
+    white: '#FFFFFF',
     black: '#131415',
     grayDark: '#4B5656',
     gray: '#767A8C',

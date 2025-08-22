@@ -37,16 +37,16 @@ export default function Login() {
         <BackButton iconSize={28} />
 
         <View style={{ gap: 5, marginTop: spacingY._20 }}>
-          <Typo size={30} fontWeight={"800"}>
+          <Typo size={30} fontWeight={"800"} color={colors.darkBlue}>
             Hey,
           </Typo>
-          <Typo size={30} fontWeight={"800"}>
+          <Typo size={30} fontWeight={"800"} color={colors.darkBlue}>
             Welcome Back
           </Typo>
         </View>
 
         <View style={styles.form}>
-          <Typo size={16} color={colors.grayDark}>
+          <Typo size={16} color={colors.darkBlue}>
             Login now to track all your work
           </Typo>
           <Input
@@ -55,7 +55,7 @@ export default function Login() {
             icons={
               <Icons.AtIcon
                 size={verticalScale(26)}
-                color={colors.gray}
+                color={colors.darkBlue}
                 weight="fill"
               />
             }
@@ -67,7 +67,7 @@ export default function Login() {
             icons={
               <Icons.LockIcon
                 size={verticalScale(26)}
-                color={colors.gray}
+                color={colors.darkBlue}
                 weight="fill"
               />
             }
@@ -87,7 +87,7 @@ export default function Login() {
         <View style={styles.footer}>
           <Typo size={15}>Don't have an account?</Typo>
           <Pressable onPress={() => router.navigate("/(auth)/register")}>
-            <Typo size={15} fontWeight={"700"} color={colors.primary}>
+            <Typo size={15} fontWeight={"700"} color={colors.darkBlue}>
               Sign up
             </Typo>
           </Pressable>

@@ -1,4 +1,6 @@
 import { AuthProvider } from "@/contexts/authContext";
+import { SpaceProvider } from "@/contexts/spaceContext";
+import ThemeProvider from "@/contexts/themeContext";
 import { Stack } from "expo-router";
 import * as Updates from "expo-updates";
 import { useEffect } from "react";
@@ -50,8 +52,12 @@ export default function RootLayout() {
     return () => clearInterval(interval);
   }, []);
   return (
-    <AuthProvider>
-      <StackLayout />
-    </AuthProvider>
+    <ThemeProvider>
+      <AuthProvider>
+        <SpaceProvider>
+        <StackLayout />
+        </SpaceProvider>
+      </AuthProvider>
+    </ThemeProvider>
   );
 }

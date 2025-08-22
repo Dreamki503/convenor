@@ -26,7 +26,7 @@ export default BackButton;
 
 const styles = StyleSheet.create({
   button: {
-    backgroundColor: colors.primary,
+    backgroundColor: colors.darkBlue,
     alignSelf: "flex-start",
     borderRadius: radius._12,
     borderCurve: "continuous",

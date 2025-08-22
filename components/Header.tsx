@@ -1,9 +1,12 @@
+import { colors } from "@/constants/theme";
+import { ThemeContext } from "@/contexts/themeContext";
 import { HeaderProps } from "@/types";
-import React from "react";
+import React, { useContext } from "react";
 import { StyleSheet, View } from "react-native";
 import Typo from "./Typo";
 
 const Header = ({ title = "", leftIcon, rightIcon, style }: HeaderProps) => {
+  const { currentTheme } = useContext(ThemeContext);
   return (
     <View style={[styles.container, style]}>
       {leftIcon && <View style={styles.leftIcon}>{leftIcon}</View>}
@@ -11,7 +14,11 @@ const Header = ({ title = "", leftIcon, rightIcon, style }: HeaderProps) => {
         <Typo
           size={22}
           fontWeight={"600"}
-          style={{ textAlign: "center", width: leftIcon ? "82%" : "100%" }}
+          style={{
+            textAlign: "center",
+            width: leftIcon ? "82%" : "100%",
+            color: currentTheme === "dark" ? colors.white : colors.black,
+          }}
         >
           {title}
         </Typo>

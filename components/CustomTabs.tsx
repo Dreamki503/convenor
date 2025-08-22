@@ -18,7 +18,7 @@ export default function CustomTabs({
       />
     ),
     inbox: (isFocused: boolean) => (
-      <Icons.TrayIcon
+      <Icons.BellIcon
         size={verticalScale(30)}
         weight="regular"
         color={isFocused ? colors.primary : colors.graylight}
@@ -33,8 +33,18 @@ export default function CustomTabs({
       />
     ),
   };
+  // const { currentTheme } = useContext(ThemeContext);
   return (
-    <View style={styles.tabbar}>
+    <View
+      style={[
+        styles.tabbar,
+        {
+          backgroundColor:
+            // currentTheme === "dark" ? colors.black : colors.white,
+            colors.white,
+        },
+      ]}
+    >
       {state.routes.map((route, index) => {
         const { options } = descriptors[route.key];
         const label: any =
@@ -88,8 +98,7 @@ const styles = StyleSheet.create({
   tabbar: {
     flexDirection: "row",
     width: "100%",
-    height: Platform.OS == "ios" ? verticalScale(73) : verticalScale(55),
-    backgroundColor: colors.white,
+    height: Platform.OS == "ios" ? verticalScale(73) : verticalScale(65),
     justifyContent: "space-around",
     alignItems: "center",
     borderTopColor: colors.graylight,

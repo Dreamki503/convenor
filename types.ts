@@ -2,22 +2,29 @@ import React, { ReactNode } from "react";
 import { FlatList, TextInput, TextInputProps, TextProps, TextStyle, TouchableOpacityProps, ViewStyle } from "react-native";
 import { AnimatedRef, SharedValue } from "react-native-reanimated";
 
+export type ThemeContextType = {
+  isSystemTheme: boolean;
+  currentTheme: string;
+  toggleTheme: (newTheme: string) => void;
+  useSystemTheme: () => void
+}
+
 export type ScreenWrapperProps = {
-    style?: ViewStyle;
-    children: React.ReactNode;
+  style?: ViewStyle;
+  children: React.ReactNode;
 }
 
 export type ModalWrapperProps = {
-    style?: ViewStyle;
-    children: React.ReactNode;
-    bg?: string;
+  style?: ViewStyle;
+  children: React.ReactNode;
+  bg?: string;
 }
 
 export interface OnboardingData {
-    id: number;
-    image: any;
-    title: string;
-    text: string;
+  id: number;
+  image: any;
+  title: string;
+  text: string;
 }
 
 export type RenderItemProps = {
@@ -44,10 +51,10 @@ export type OnboardingButtonProps = {
 };
 
 export type accountOptionType = {
-    title: string;
-    icon: React.ReactNode;
-    bgColor: string;
-    routeName?: any;
+  title: string;
+  icon: React.ReactNode;
+  bgColor: string;
+  routeName?: any;
 }
 
 export type HeaderProps = {
@@ -60,7 +67,14 @@ export type HeaderProps = {
 export type SpaceProps = {
   title?: string | null;
   image?: any;
-  onPress?: ()=> void;
+  onPress?: () => void;
+}
+
+export type DashboardTaskProps = {
+  title?: string | null;
+  description?: string | null;
+  status?: string | null;
+  onPress?: () => void;
 }
 
 export type TaskProps = {
@@ -72,32 +86,32 @@ export type TaskProps = {
 }
 
 export type TypoProps = {
-    size? : number;
-    color?: string;
-    fontWeight?: TextStyle['fontWeight'];
-    children: any | null;
-    style?: TextStyle;
-    textProps?: TextProps;
+  size?: number;
+  color?: string;
+  fontWeight?: TextStyle['fontWeight'];
+  children: any | null;
+  style?: TextStyle;
+  textProps?: TextProps;
 }
 
 export type BackButtonProps = {
-    style?: ViewStyle;
-    iconSize?: number;
+  style?: ViewStyle;
+  iconSize?: number;
 }
 
 export interface InputProps extends TextInputProps {
-    icons?: React.ReactNode;
-    containerStyle?: ViewStyle;
-    inputStyle?: TextStyle;
-    inputRef?: React.RefObject<TextInput>;
+  icons?: React.ReactNode;
+  containerStyle?: ViewStyle;
+  inputStyle?: TextStyle;
+  inputRef?: React.RefObject<TextInput>;
 }
 
 export interface CustomButtonProps extends TouchableOpacityProps {
-    style?: ViewStyle;
-    onPress?: ()=> void;
-    loading?: boolean;
-    hasShadow?: boolean;
-    children: React.ReactNode;
+  style?: ViewStyle;
+  onPress?: () => void;
+  loading?: boolean;
+  hasShadow?: boolean;
+  children: React.ReactNode;
 }
 
 export type UserType = {
@@ -140,7 +154,7 @@ export type SpaceType = {
   image?: any;
   isPlus?: boolean;
   refCode?: string | null;
-  createdBy?: string |null;
+  createdBy?: string | null;
   members?: string[]
 } | null;
 
@@ -154,7 +168,7 @@ export type SpaceContextType = {
     refCode: string,
     uid: string,
   ) => Promise<{ success: boolean; msg?: string }>;
-  deleteSpace :(
+  deleteSpace: (
     spaceID: string,
   ) => Promise<{ success: boolean; msg?: string }>;
   fetchMembers: Function;
@@ -167,8 +181,8 @@ export type TaskType = {
   title: string | null;
   description: string | null;
   assignedTo: string | null;
-  createdBy?: string |null;
-  status: string ;
+  createdBy?: string | null;
+  status: string;
 } | null;
 
 export type TaskContextType = {

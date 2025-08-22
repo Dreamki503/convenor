@@ -29,9 +29,9 @@ const Dashboard = () => {
   ];
 
   const taskData = [
-    { id: "1", title: "Frequentia", description: "Loreum Ipsum", status: "pending"},
-    { id: "2", title: "Cybernetics", description: "Loreum Ipsum", status: "pending" },
-    { id: "3", title: "Student Council", description: "Loreum Ipsum", status: "pending" },
+    { id: "1", title: "Frequentia", description: "Loreum Ipsum Loreum Ipsum Loreum Ipsum Loreum Ipsum Loreum Ipsum Loreum Ipsum", status: "pending"},
+    { id: "2", title: "Cybernetics", description: "Loreum Ipsum Loreum Ipsum Loreum Ipsum Loreum Ipsum Loreum Ipsum Loreum Ipsum", status: "ongoing" },
+    { id: "3", title: "Student Council", description: "Loreum Ipsum Loreum Ipsum Loreum Ipsum Loreum Ipsum Loreum Ipsum Loreum Ipsum", status: "completed" },
   ];
 
   return (
@@ -47,13 +47,14 @@ const Dashboard = () => {
               </Typo>
             </View>
             <TouchableOpacity style={styles.bellContainer}>
-              <Icons.BellIcon size={32} color={colors.white} weight="fill"  />
+              <Icons.BellIcon size={28} color={colors.white} weight="fill"  />
             </TouchableOpacity>
         </View>
         <ScrollView>
 
         {/* Metrics */}
         <View style={styles.metricsContainer}>
+          <View style={styles.metricSection}>
           <View style={styles.metricCard}>
             <View style={styles.metricIcon}>
               <Icons.UsersIcon size={24} color="#4C6FFF" weight="regular" />
@@ -61,7 +62,6 @@ const Dashboard = () => {
             <Typo style={styles.metricValue}>10</Typo>
             <Typo style={styles.metricLabel}>Active Spaces</Typo>
           </View>
-
           <View style={styles.metricCard}>
             <View style={styles.metricIcon}>
               <Icons.CheckCircleIcon size={24} color="#10B981" weight="regular" />
@@ -69,7 +69,9 @@ const Dashboard = () => {
             <Typo style={styles.metricValue}>5</Typo>
             <Typo style={styles.metricLabel}>Completed Tasks</Typo>
           </View>
+          </View>
 
+          <View style={styles.metricSection}>
           <View style={styles.metricCard}>
             <View style={styles.metricIcon}>
               <Icons.ClockIcon size={24} color="#F59E0B" weight="regular" />
@@ -85,18 +87,19 @@ const Dashboard = () => {
             <Typo style={styles.metricValue}>5</Typo>
             <Typo style={styles.metricLabel}>Upcoming Events</Typo>
           </View>
+          </View>
         </View>
 
-        {/* Spaces */}
+        {/* Tasks */}
         <View style={styles.itemContainer}>
           <View style={styles.itemHeader}>
-            <Typo size={24} fontWeight={"600"}>Spaces</Typo>
+            <Typo size={24} fontWeight={"600"}>Tasks</Typo>
             <TouchableOpacity style={{backgroundColor: colors.primary, padding: scale(5), borderRadius: 100}}>
               <Icons.ArrowRightIcon size={30} color={colors.white} weight="bold" />
             </TouchableOpacity>
           </View>
         <FlatList
-          data={spaceData}
+          data={taskData}
           keyExtractor={(item, index) =>
             item?.id?.toString() ?? `empty-${index}`
           }
@@ -104,9 +107,10 @@ const Dashboard = () => {
             if (!item) return null;
 
             return(
-              <SpaceCard
+              <TaskCard
                 title={item.title}
-                image={item.image}
+                description={item.description}
+                status={item.status}
                 onPress={() =>
                   router.push({
                     pathname: "/(modals)/spaceModal",
@@ -128,16 +132,16 @@ const Dashboard = () => {
         />
         </View>
 
-        {/* Tasks */}
+        {/* Spaces */}
         <View style={styles.itemContainer}>
           <View style={styles.itemHeader}>
-            <Typo size={24} fontWeight={"600"}>Recent Tasks</Typo>
-            <TouchableOpacity style={{backgroundColor: colors.primary, padding: scale(5), borderRadius: 100}}>
-              <Icons.ArrowRightIcon size={30} color={colors.white} weight="bold" />
+            <Typo size={24} fontWeight={"600"}>Spaces</Typo>
+            <TouchableOpacity style={{backgroundColor: colors.primary, height: verticalScale(40),width: verticalScale(40), justifyContent: 'center', alignItems: 'center', borderRadius: 100}}>
+              <Icons.PlusIcon size={26} color={colors.white} weight="bold"/>
             </TouchableOpacity>
           </View>
         <FlatList
-          data={taskData}
+          data={spaceData}
           keyExtractor={(item, index) =>
             item?.id?.toString() ?? `empty-${index}`
           }
@@ -145,10 +149,9 @@ const Dashboard = () => {
             if (!item) return null;
 
             return(
-              <TaskCard
+              <SpaceCard
                 title={item.title}
-                description={item.description}
-                status={item.status}
+                image={item.image}
                 onPress={() =>
                   router.push({
                     pathname: "/(modals)/spaceModal",
@@ -206,20 +209,24 @@ const styles = StyleSheet.create({
   },
   bellContainer: {
     marginTop: spacingY._10,
-    height: verticalScale(50),
-    width: verticalScale(50),
+    height: verticalScale(45),
+    width: verticalScale(45),
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: colors.primary,
     borderRadius: 100,
   },
   metricsContainer: {
-    flexDirection: "row",
-    justifyContent: "space-between",
+    // flexDirection: "row",
+    // justifyContent: "space-around",
     marginTop: spacingY._15,
     marginBottom: spacingY._10,
     gap: scale(10),
     paddingHorizontal: spacingX._20,
+  },
+  metricSection: {
+    gap: scale(10),
+    flexDirection: 'row'
   },
   metricCard: {
     flex: 1,
@@ -254,7 +261,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   itemContainer: {
-    marginBottom: spacingY._15,
+    marginBottom: spacingY._7,
     marginTop: spacingY._7,
     paddingHorizontal: spacingX._20,
   },

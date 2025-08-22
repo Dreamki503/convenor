@@ -23,7 +23,7 @@ const Typo = ({
     <Text
       style={[textStyle, style]}
       {...textProps}
-      numberOfLines={1}
+      numberOfLines={textProps.numberOfLines || 1}
       ellipsizeMode="tail"
     >
       {children}

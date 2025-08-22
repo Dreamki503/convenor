@@ -18,7 +18,7 @@ export default function CustomTabs({
       />
     ),
     inbox: (isFocused: boolean) => (
-      <Icons.BellIcon
+      <Icons.CalendarCheckIcon
         size={verticalScale(30)}
         weight="regular"
         color={isFocused ? colors.primary : colors.graylight}

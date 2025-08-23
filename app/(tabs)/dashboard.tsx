@@ -14,6 +14,12 @@ import { Dimensions, FlatList, Platform, ScrollView, StyleSheet, TouchableOpacit
 
 const { height } = Dimensions.get("window");
 
+type MetricProps = {
+  icon: string;
+  value: string;
+  title: string;
+}
+
 const Dashboard = () => {
   const { currentTheme } = useContext(ThemeContext);
   const {user} = useAuth();
@@ -34,10 +40,37 @@ const Dashboard = () => {
     { id: "3", title: "Student Council", description: "Loreum Ipsum Loreum Ipsum Loreum Ipsum Loreum Ipsum Loreum Ipsum Loreum Ipsum", status: "completed" },
   ];
 
+  const getIconComponent = (iconName: string) => {
+    switch (iconName) {
+        case 'spaces':
+            return <Icons.UsersIcon size={24} color="#4C6FFF" weight="regular" />;
+        case 'completed':
+            return <Icons.CheckCircleIcon size={24} color="#10B981" weight="regular" />;
+        case 'active':
+            return <Icons.ClockIcon size={24} color="#F59E0B" weight="regular" />
+        case 'events':
+            return <Icons.ClockIcon size={24} color="#F59E0B" weight="regular" />
+        default:
+            return <Icons.UsersIcon size={24} color="#4C6FFF" weight="regular" />;
+    }
+};
+
+  const MetricCards = ({icon, value, title}: MetricProps) => {
+    return (
+          <View style={[styles.metricCard,{backgroundColor: currentTheme === 'dark' ? colors.neutral700 : colors.white}]}>
+            <View style={styles.metricIcon}>
+              {getIconComponent(icon)}
+            </View>
+            <Typo style={styles.metricValue}>{value}</Typo>
+            <Typo size={15} style={{color: currentTheme === 'dark' ? colors.graylight : '#6B7280', textAlign: "center",}} fontWeight={"500"}>{title}</Typo>
+          </View>
+    )
+  }
+
   return (
     <ScreenWrapper style={{paddingTop: 0, marginTop: 0}}>
       <View style={styles.container}>
-          <View style={styles.header}>
+          <View style={[styles.header,{backgroundColor: currentTheme === 'dark' ? colors.neutral700 : colors.white, borderBottomColor: currentTheme === 'dark' ? colors.neutral800 : "#E5E7EB"}]}>
             <View style={styles.welcomeText}>
               <Typo size={30} fontWeight={"800"} color={colors.darkBlue}>
                 Good morning,
@@ -55,38 +88,12 @@ const Dashboard = () => {
         {/* Metrics */}
         <View style={styles.metricsContainer}>
           <View style={styles.metricSection}>
-          <View style={styles.metricCard}>
-            <View style={styles.metricIcon}>
-              <Icons.UsersIcon size={24} color="#4C6FFF" weight="regular" />
-            </View>
-            <Typo style={styles.metricValue}>10</Typo>
-            <Typo style={styles.metricLabel}>Active Spaces</Typo>
+          <MetricCards title={"Active Spaces"} value = {"10"} icon={'spaces'} />
+          <MetricCards title={"Completed Tasks"} value = {"10"} icon={'completed'} />
           </View>
-          <View style={styles.metricCard}>
-            <View style={styles.metricIcon}>
-              <Icons.CheckCircleIcon size={24} color="#10B981" weight="regular" />
-            </View>
-            <Typo style={styles.metricValue}>5</Typo>
-            <Typo style={styles.metricLabel}>Completed Tasks</Typo>
-          </View>
-          </View>
-
           <View style={styles.metricSection}>
-          <View style={styles.metricCard}>
-            <View style={styles.metricIcon}>
-              <Icons.ClockIcon size={24} color="#F59E0B" weight="regular" />
-            </View>
-            <Typo style={styles.metricValue}>5</Typo>
-            <Typo style={styles.metricLabel}>Active Tasks</Typo>
-          </View>
-
-          <View style={styles.metricCard}>
-            <View style={styles.metricIcon}>
-              <Icons.CalendarIcon size={24} color="#6B46C1" weight="regular" />
-            </View>
-            <Typo style={styles.metricValue}>5</Typo>
-            <Typo style={styles.metricLabel}>Upcoming Events</Typo>
-          </View>
+          <MetricCards title={"Active Tasks"} value = {"10"} icon={'active'} />
+          <MetricCards title={"Upcoming Events"} value = {"10"} icon={'events'} />
           </View>
         </View>
 
@@ -191,10 +198,8 @@ const styles = StyleSheet.create({
     paddingTop: Platform.OS == "ios" ? height * 0.06 : 50,
     flexDirection: 'row',
     justifyContent: 'space-between',
-    borderBottomColor: "#E5E7EB",
     borderBottomWidth: 1,
     paddingHorizontal: spacingX._20,
-    backgroundColor: colors.white,
     paddingBottom: spacingY._10,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
@@ -217,8 +222,6 @@ const styles = StyleSheet.create({
     borderRadius: 100,
   },
   metricsContainer: {
-    // flexDirection: "row",
-    // justifyContent: "space-around",
     marginTop: spacingY._15,
     marginBottom: spacingY._10,
     gap: scale(10),
@@ -230,7 +233,6 @@ const styles = StyleSheet.create({
   },
   metricCard: {
     flex: 1,
-    backgroundColor: colors.white,
     borderRadius: radius._20,
     padding: 16,
     alignItems: "center",
@@ -241,8 +243,8 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   metricIcon: {
-    width: 40,
-    height: 40,
+    width: verticalScale(40),
+    height: verticalScale(40),
     borderRadius: 20,
     backgroundColor: "#F8F9FA",
     justifyContent: "center",
@@ -252,13 +254,7 @@ const styles = StyleSheet.create({
   metricValue: {
     fontSize: 22,
     fontWeight: "700",
-    color: "#111827",
     marginBottom: 4,
-  },
-  metricLabel: {
-    fontSize: 12,
-    color: "#6B7280",
-    textAlign: "center",
   },
   itemContainer: {
     marginBottom: spacingY._7,

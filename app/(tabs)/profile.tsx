@@ -4,6 +4,7 @@ import Typo from "@/components/Typo";
 import { auth } from "@/config/firebase";
 import { colors, radius, spacingX, spacingY } from "@/constants/theme";
 import { useAuth } from "@/contexts/authContext";
+import { ThemeContext } from "@/contexts/themeContext";
 import { getProfileImage } from "@/services/imageServices";
 import { accountOptionType } from "@/types";
 import { verticalScale } from "@/utils/styling";
@@ -11,13 +12,14 @@ import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { signOut } from "firebase/auth";
 import * as Icons from "phosphor-react-native";
-import React from "react";
+import React, { useContext } from "react";
 import { Alert, StyleSheet, TouchableOpacity, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 
 const Profile = () => {
   const { user } = useAuth();
   const router = useRouter();
+  const {currentTheme} = useContext(ThemeContext)
 
   const accountOption: accountOptionType[] = [
     {
@@ -108,7 +110,7 @@ const Profile = () => {
                 entering={FadeInDown.delay(index * 50)
                   .springify()
                   .damping(14)}
-                style={styles.listItem}
+                style={[styles.listItem,{backgroundColor: currentTheme === 'dark' ? colors.neutral700: colors.white}]}
               >
                 <TouchableOpacity
                   style={styles.flexRow}
@@ -129,7 +131,7 @@ const Profile = () => {
                   <Icons.CaretRightIcon
                     size={verticalScale(20)}
                     weight="bold"
-                    color={colors.black}
+                    color={currentTheme === 'dark' ? colors.white: colors.black}
                   />
                 </TouchableOpacity>
               </Animated.View>
@@ -192,7 +194,6 @@ const styles = StyleSheet.create({
   listItem: {
     marginBottom: verticalScale(12),
     padding: verticalScale(10),
-    backgroundColor: colors.white,
     borderRadius: radius._10,
     elevation: 3,
     shadowColor: "#000",

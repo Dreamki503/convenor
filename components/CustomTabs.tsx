@@ -1,47 +1,50 @@
-import { colors, radius, spacingY } from "@/constants/theme";
+import { colors, spacingY } from "@/constants/theme";
 import { verticalScale } from "@/utils/styling";
 import { BottomTabBarProps } from "@react-navigation/bottom-tabs";
 import * as Icons from "phosphor-react-native";
 import { Platform, StyleSheet, TouchableOpacity, View } from "react-native";
 
+interface CustomTabsProps extends BottomTabBarProps {
+  currentTheme?: 'light' | 'dark';
+}
+
 export default function CustomTabs({
   state,
   descriptors,
   navigation,
-}: BottomTabBarProps) {
+  currentTheme = 'light',
+}: CustomTabsProps) {
+
   const tabbarIcons: any = {
     dashboard: (isFocused: boolean) => (
       <Icons.HouseIcon
         size={verticalScale(30)}
-        weight="regular"
-        color={isFocused ? colors.primary : colors.graylight}
+        weight="fill"
+        color={isFocused ? colors.primary : currentTheme === 'dark' ? colors.white : colors.gray}
       />
     ),
     inbox: (isFocused: boolean) => (
       <Icons.CalendarCheckIcon
         size={verticalScale(30)}
-        weight="regular"
-        color={isFocused ? colors.primary : colors.graylight}
+        weight="fill"
+        color={isFocused ? colors.primary : currentTheme === 'dark' ? colors.white : colors.gray}
       />
     ),
     profile: (isFocused: boolean) => (
       <Icons.UserIcon
         size={verticalScale(30)}
-        weight="regular"
-        color={isFocused ? colors.primary : colors.graylight}
-        // {isFocused ? "fill" : "regular"}
+        weight="fill"
+        color={isFocused ? colors.primary : currentTheme === 'dark' ? colors.white : colors.gray}
       />
     ),
   };
-  // const { currentTheme } = useContext(ThemeContext);
   return (
     <View
       style={[
         styles.tabbar,
         {
-          backgroundColor:
-            // currentTheme === "dark" ? colors.black : colors.white,
-            colors.white,
+          backgroundColor: currentTheme === 'dark' ? colors.black : colors.white,
+          borderTopColor: currentTheme === 'dark' ? colors.neutral800 : colors.graylight,
         },
       ]}
     >
@@ -77,7 +80,6 @@ export default function CustomTabs({
 
         return (
           <TouchableOpacity
-            // href={buildHref(route.name, route.params)}
             key={route.name}
             accessibilityState={isFocused ? { selected: true } : {}}
             accessibilityLabel={options.tabBarAccessibilityLabel}
@@ -102,9 +104,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-around",
     alignItems: "center",
     borderTopColor: colors.graylight,
-    borderTopWidth: 0.5,
-    borderTopLeftRadius: radius._15,
-    borderTopRightRadius: radius._15,
+    borderTopWidth: 1,
   },
   tabbarItem: {
     marginBottom: Platform.OS == "ios" ? spacingY._10 : spacingY._5,

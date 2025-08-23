@@ -1,22 +1,24 @@
 import { colors, radius, spacingX, spacingY } from "@/constants/theme";
+import { ThemeContext } from "@/contexts/themeContext";
 import { SpaceProps } from "@/types";
 import { verticalScale } from "@/utils/styling";
 import { Image } from "expo-image";
 import * as Icons from 'phosphor-react-native';
-import React from "react";
+import React, { useContext } from "react";
 import { StyleSheet, TouchableOpacity, View } from "react-native";
 import Typo from "./Typo";
 
 const SpaceCard = ({ title, image, onPress }: SpaceProps) => {
+  const {currentTheme} = useContext(ThemeContext)
+
   return (
-    <TouchableOpacity style={styles.card} onPress={onPress}>
+    <TouchableOpacity style={[styles.card,{backgroundColor: currentTheme === 'dark' ? colors.neutral700 : colors.white}]} onPress={onPress}>
       <View style={styles.imageContainer}>
         <Image
           source={image}
           style={styles.image}
           contentFit="cover"
           transition={100}
-          //   accessibilityLabel={`${title}`}
         />
       </View>
       <View style={styles.spaceContent}>
@@ -29,7 +31,7 @@ const SpaceCard = ({ title, image, onPress }: SpaceProps) => {
         }}>
         <Icons.HashIcon size={20} color={colors.darkBlue} weight="bold" />
         </View>
-        <Typo size={20} fontWeight={"600"} style={{alignSelf: 'center', color: colors.gray}}>
+        <Typo size={20} fontWeight={"600"} style={{alignSelf: 'center', color: currentTheme === 'dark' ? colors.light : colors.gray}}>
           {title}
         </Typo>
       </View>
@@ -43,7 +45,6 @@ const styles = StyleSheet.create({
   card: {
     width: verticalScale(300),
     height: verticalScale(250),
-    backgroundColor: colors.white,
     borderRadius: radius._20,
     marginBottom: spacingY._10,
     marginRight: spacingX._15,

@@ -1,11 +1,17 @@
 import CustomTabs from "@/components/CustomTabs";
+import { ThemeContext } from "@/contexts/themeContext";
 import { Tabs } from "expo-router";
-import React from "react";
+import React, { useContext } from "react";
 import { StyleSheet } from "react-native";
 
 const _layout = () => {
+  const { currentTheme } = useContext(ThemeContext);
+
   return (
-    <Tabs tabBar={CustomTabs} screenOptions={{ headerShown: false }}>
+    <Tabs 
+      tabBar={(props) => <CustomTabs {...props} currentTheme={currentTheme} />} 
+      screenOptions={{ headerShown: false }}
+    >
       <Tabs.Screen name="dashboard" options={{ title: "Home" }} />
       <Tabs.Screen name="inbox" options={{ title: "Inbox" }} />
       <Tabs.Screen name="profile" options={{ title: "Profile" }} />

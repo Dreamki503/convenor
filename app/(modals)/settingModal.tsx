@@ -1,18 +1,20 @@
 import BackButton from '@/components/BackButton'
 import Header from '@/components/Header'
-import ModalWrapper from '@/components/ModalWrapper'
+import ScreenWrapper from '@/components/ScreenWrapper'
 import Typo from '@/components/Typo'
 import { colors, radius, spacingX, spacingY } from '@/constants/theme'
+import { ThemeContext } from '@/contexts/themeContext'
 import { accountOptionType } from '@/types'
 import { verticalScale } from '@/utils/styling'
 import { useRouter } from 'expo-router'
 import * as Icons from 'phosphor-react-native'
-import React from 'react'
+import React, { useContext } from 'react'
 import { StyleSheet, TouchableOpacity, View } from 'react-native'
 import Animated, { FadeInDown } from 'react-native-reanimated'
 
 const settingModal = () => {
     const router = useRouter()
+    const {currentTheme} = useContext(ThemeContext)
 
     const accountOption: accountOptionType[] = [
         {
@@ -29,7 +31,7 @@ const settingModal = () => {
       };
 
   return (
-    <ModalWrapper>
+    <ScreenWrapper>
         <View style={styles.container}>
       <Header title='Settings' leftIcon={<BackButton/>} />
 
@@ -41,7 +43,7 @@ const settingModal = () => {
                 entering={FadeInDown.delay(index * 50)
                   .springify()
                   .damping(14)}
-                style={styles.listItem}
+                style={[styles.listItem,{backgroundColor: currentTheme === 'dark' ? colors.neutral700 : colors.white }]}
               >
                 <TouchableOpacity
                   style={styles.flexRow}
@@ -62,7 +64,7 @@ const settingModal = () => {
                   <Icons.CaretRightIcon
                     size={verticalScale(20)}
                     weight="bold"
-                    color={colors.black}
+                    color={currentTheme === 'dark' ? colors.white : colors.black}
                   />
                 </TouchableOpacity>
               </Animated.View>
@@ -70,7 +72,7 @@ const settingModal = () => {
           })}
         </View>
         </View>
-    </ModalWrapper>
+    </ScreenWrapper>
   )
 }
 
@@ -93,7 +95,6 @@ const styles = StyleSheet.create({
       listItem: {
         marginBottom: verticalScale(12),
         padding: verticalScale(10),
-        backgroundColor: colors.white,
         borderRadius: radius._10,
         elevation: 3,
         shadowColor: "#000",

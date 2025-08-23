@@ -1,12 +1,15 @@
 import { colors, radius, spacingX, spacingY } from "@/constants/theme";
+import { ThemeContext } from "@/contexts/themeContext";
 import { DashboardTaskProps } from "@/types";
 import { verticalScale } from "@/utils/styling";
 import * as Icons from 'phosphor-react-native';
-import React from "react";
+import React, { useContext } from "react";
 import { StyleSheet, TouchableOpacity, View } from "react-native";
 import Typo from "./Typo";
 
 const TaskCard = ({ title, description, status, onPress }: DashboardTaskProps) => {
+  const {currentTheme} = useContext(ThemeContext)
+
   const getStatusColor = (status: string | null | undefined) => {
     switch (status?.toLowerCase()) {
       case 'pending':
@@ -39,7 +42,7 @@ const TaskCard = ({ title, description, status, onPress }: DashboardTaskProps) =
   };
 
   return (
-    <TouchableOpacity style={styles.card} onPress={onPress}>
+    <TouchableOpacity style={[styles.card, {backgroundColor: currentTheme === 'dark' ? colors.neutral700 : colors.white}]} onPress={onPress}>
       <View style={styles.taskContent}>
 
         {/* task header */}
@@ -53,7 +56,7 @@ const TaskCard = ({ title, description, status, onPress }: DashboardTaskProps) =
         </View>
         
         {/* description */}
-        <Typo size={20} textProps={{numberOfLines: 2}} fontWeight={"400"} style={{color: colors.grayDark, marginBottom: spacingY._7}}>{description}</Typo>
+        <Typo size={20} textProps={{numberOfLines: 2}} fontWeight={"400"} style={{color: currentTheme === 'dark' ? colors.light : colors.grayDark, marginBottom: spacingY._7}}>{description}</Typo>
 
         {/* task footer */}
         <View style={styles.taskFooter}>
@@ -61,9 +64,9 @@ const TaskCard = ({ title, description, status, onPress }: DashboardTaskProps) =
           <View style={styles.footerIcon}>
           <Icons.UsersThreeIcon size={22} color={colors.darkBlue}/>
           </View>
-          <Typo size={15} fontWeight={"600"} style={{alignSelf: 'center', color: colors.gray}}>10</Typo>
+          <Typo size={15} fontWeight={"600"} style={{alignSelf: 'center', color: currentTheme === 'dark' ? colors.light : colors.gray}}>10</Typo>
           </View>
-          <Typo size={15} fontWeight={"600"} style={{color: colors.gray}}>Due Dec 20</Typo>
+          <Typo size={15} fontWeight={"600"} style={{color: currentTheme === 'dark' ? colors.light : colors.gray}}>Due Dec 20</Typo>
         </View>
 
         </View>
@@ -76,7 +79,6 @@ export default TaskCard;
 const styles = StyleSheet.create({
   card: {
     width: verticalScale(300),
-    backgroundColor: colors.white,
     borderRadius: radius._20,
     marginBottom: spacingY._10,
     marginRight: spacingX._15,

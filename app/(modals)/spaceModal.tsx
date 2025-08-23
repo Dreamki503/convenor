@@ -1,11 +1,14 @@
+import BackButton from '@/components/BackButton'
+import Header from '@/components/Header'
+import ScreenWrapper from '@/components/ScreenWrapper'
 import React from 'react'
-import { StyleSheet, Text, View } from 'react-native'
+import { StyleSheet } from 'react-native'
 
 const spaceModal = () => {
   return (
-    <View>
-      <Text>spaceModal</Text>
-    </View>
+    <ScreenWrapper>
+      <Header title='Space' leftIcon={<BackButton/>}/>
+    </ScreenWrapper>
   )
 }
 

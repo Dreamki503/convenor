@@ -52,7 +52,7 @@ export default function Register() {
         </View>
 
         <View style={styles.form}>
-          <Typo size={16} color={colors.textLighter}>
+          <Typo size={16} style={{color: colors.grayDark}}>
             Create an account to track all your work
           </Typo>
           <Input
@@ -61,7 +61,7 @@ export default function Register() {
             icons={
               <Icons.UserIcon
                 size={verticalScale(26)}
-                color={colors.neutral300}
+                color={colors.primary}
                 weight="fill"
               />
             }
@@ -72,7 +72,7 @@ export default function Register() {
             icons={
               <Icons.AtIcon
                 size={verticalScale(26)}
-                color={colors.neutral300}
+                color={colors.primary}
                 weight="fill"
               />
             }
@@ -84,14 +84,14 @@ export default function Register() {
             icons={
               <Icons.LockIcon
                 size={verticalScale(26)}
-                color={colors.neutral300}
+                color={colors.primary}
                 weight="fill"
               />
             }
           />
 
           <Button loading={isLoading} onPress={handleSubmit}>
-            <Typo fontWeight={"700"} color={colors.white} size={21}>
+            <Typo fontWeight={"700"} style={{color: colors.white}} size={21}>
               Sign up
             </Typo>
           </Button>
@@ -100,7 +100,7 @@ export default function Register() {
         <View style={styles.footer}>
           <Typo size={15}>Already have an account?</Typo>
           <Pressable onPress={() => router.navigate("/(auth)/login")}>
-            <Typo size={15} fontWeight={"700"} color={colors.primary}>
+            <Typo size={15} fontWeight={"700"} style={{color: colors.primary}}>
               Login
             </Typo>
           </Pressable>

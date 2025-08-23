@@ -29,6 +29,7 @@ const Profile = () => {
     {
       title: "Settings",
       icon: <Icons.GearSixIcon size={26} color={colors.white} weight="fill" />,
+      routeName: '/(modals)/settingModal',
       bgColor: "#059669",
     },
     {
@@ -128,7 +129,7 @@ const Profile = () => {
                   <Icons.CaretRightIcon
                     size={verticalScale(20)}
                     weight="bold"
-                    color={colors.white}
+                    color={colors.black}
                   />
                 </TouchableOpacity>
               </Animated.View>
@@ -189,7 +190,15 @@ const styles = StyleSheet.create({
     borderCurve: "continuous",
   },
   listItem: {
-    marginBottom: verticalScale(17),
+    marginBottom: verticalScale(12),
+    padding: verticalScale(10),
+    backgroundColor: colors.white,
+    borderRadius: radius._10,
+    elevation: 3,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.15,
+    shadowRadius: 8,
   },
   accountOptions: {
     marginTop: spacingY._35,

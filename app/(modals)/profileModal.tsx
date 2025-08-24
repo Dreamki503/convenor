@@ -2,10 +2,11 @@ import BackButton from "@/components/BackButton";
 import Button from "@/components/Button";
 import Header from "@/components/Header";
 import Input from "@/components/Input";
-import ModalWrapper from "@/components/ModalWrapper";
+import ScreenWrapper from "@/components/ScreenWrapper";
 import Typo from "@/components/Typo";
 import { colors, spacingX, spacingY } from "@/constants/theme";
 import { useAuth } from "@/contexts/authContext";
+import { ThemeContext } from "@/contexts/themeContext";
 import { getProfileImage } from "@/services/imageServices";
 import { updateUser } from "@/services/userService";
 import { UserDataType } from "@/types";
@@ -14,13 +15,13 @@ import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
 import * as Icons from "phosphor-react-native";
-import React, { useEffect, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import {
-    Alert,
-    ScrollView,
-    StyleSheet,
-    TouchableOpacity,
-    View,
+  Alert,
+  ScrollView,
+  StyleSheet,
+  TouchableOpacity,
+  View,
 } from "react-native";
 
 const profileModal = () => {
@@ -30,6 +31,7 @@ const profileModal = () => {
     name: "",
     image: null,
   });
+  const {currentTheme} = useContext(ThemeContext)
 
   const [loading, setLoading] = useState(false);
 
@@ -71,7 +73,7 @@ const profileModal = () => {
   };
 
   return (
-    <ModalWrapper>
+    <ScreenWrapper>
       <View style={styles.container}>
         <Header
           title="Update Profile"
@@ -110,14 +112,14 @@ const profileModal = () => {
         </ScrollView>
       </View>
 
-      <View style={styles.footer}>
+      <View style={[styles.footer, {borderTopColor: currentTheme === 'dark' ? colors.neutral800 : colors.graylight}]}>
         <Button onPress={onSubmit} loading={loading} style={{ flex: 1 }}>
           <Typo fontWeight={"700"} style={{color: colors.white}}>
             Update
           </Typo>
         </Button>
       </View>
-    </ModalWrapper>
+    </ScreenWrapper>
   );
 };
 
@@ -136,7 +138,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacingX._20,
     gap: scale(12),
     paddingTop: spacingY._15,
-    borderTopColor: colors.graylight,
     marginBottom: spacingY._5,
     borderTopWidth: 1,
   },

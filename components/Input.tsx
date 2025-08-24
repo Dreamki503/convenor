@@ -1,17 +1,19 @@
 import { colors, radius, spacingX } from "@/constants/theme";
+import { ThemeContext } from "@/contexts/themeContext";
 import { InputProps } from "@/types";
 import { verticalScale } from "@/utils/styling";
-import React from "react";
+import React, { useContext } from "react";
 import { StyleSheet, TextInput, View } from "react-native";
 
 const Input = (props: InputProps) => {
+  const {currentTheme} = useContext(ThemeContext)
   return (
     <View
-      style={[styles.container, props.containerStyle && props.containerStyle]}
+      style={[styles.container, props.containerStyle && props.containerStyle, {backgroundColor: currentTheme === 'dark' ? colors.neutral900 : colors.white,}]}
     >
       {props.icons && props.icons}
       <TextInput
-        style={[styles.input, props.inputStyle]}
+        style={[styles.input, props.inputStyle, {color: currentTheme === 'dark' ? colors.white : colors.black}]}
         placeholderTextColor={colors.gray}
         ref={props.inputRef && props.inputRef}
         {...props}
@@ -28,7 +30,6 @@ const styles = StyleSheet.create({
     height: verticalScale(64),
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: colors.white,
     borderRadius: radius._17,
     borderCurve: "continuous",
     paddingHorizontal: spacingX._15,
@@ -37,7 +38,6 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    color: colors.black,
     fontSize: verticalScale(14),
   },
 });

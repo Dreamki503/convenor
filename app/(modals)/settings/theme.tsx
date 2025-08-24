@@ -34,7 +34,7 @@ const ThemeScreen = () => {
 
     const SettingsButton = ({title, icon, onPress, isActive}: SettingsButtonProps) => {
         return(
-            <TouchableOpacity style={[styles.settingButton, {backgroundColor: currentTheme === 'dark' ? colors.neutral700 : colors.white}]} onPress={onPress}>
+            <TouchableOpacity style={[styles.settingButton, {backgroundColor: currentTheme === 'dark' ? colors.neutral900 : colors.white}]} onPress={onPress}>
                 <View style={styles.titleWrapper}>
                 {getIconComponent(icon)}
                 <Typo fontWeight={"500"}>{title}</Typo>
@@ -53,7 +53,7 @@ const ThemeScreen = () => {
       <View style={styles.container}>
         <Header title='Theme' leftIcon={<BackButton/>}/>
         <Typo style={styles.title} fontWeight={"500"}>Theme Switch</Typo>
-        <TouchableOpacity style={[styles.button, {backgroundColor: currentTheme === 'dark' ? colors.neutral700 : colors.white}]} onPress={()=> {}}>
+        <TouchableOpacity style={[styles.button, {backgroundColor: currentTheme === 'dark' ? colors.neutral900 : colors.white}]} onPress={()=> {}}>
             <Typo>Dark Mode</Typo>
             <Switch value={currentTheme === "dark"}
           onValueChange={() =>

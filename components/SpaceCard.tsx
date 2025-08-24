@@ -12,7 +12,7 @@ const SpaceCard = ({ title, image, onPress }: SpaceProps) => {
   const {currentTheme} = useContext(ThemeContext)
 
   return (
-    <TouchableOpacity style={[styles.card,{backgroundColor: currentTheme === 'dark' ? colors.neutral700 : colors.white}]} onPress={onPress}>
+    <TouchableOpacity style={[styles.card,{backgroundColor: currentTheme === 'dark' ? colors.neutral900 : colors.white}]} onPress={onPress}>
       <View style={styles.imageContainer}>
         <Image
           source={image}

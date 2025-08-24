@@ -26,7 +26,8 @@ export const colors = {
     neutral600: '#525252',
     neutral700: '#404040',
     neutral800: '#262626',
-    neurtal700: '#171717'
+    neutral900: '#282728',
+
 }
 
 export const spacingX = {

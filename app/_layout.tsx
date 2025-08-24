@@ -1,5 +1,6 @@
 import { AuthProvider } from "@/contexts/authContext";
 import { SpaceProvider } from "@/contexts/spaceContext";
+import { TaskProvider } from "@/contexts/taskContext";
 import ThemeProvider from "@/contexts/themeContext";
 import { Stack } from "expo-router";
 import * as Updates from "expo-updates";
@@ -55,7 +56,9 @@ export default function RootLayout() {
     <ThemeProvider>
       <AuthProvider>
         <SpaceProvider>
-        <StackLayout />
+          <TaskProvider>
+            <StackLayout />
+          </TaskProvider>
         </SpaceProvider>
       </AuthProvider>
     </ThemeProvider>

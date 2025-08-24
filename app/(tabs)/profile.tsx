@@ -110,7 +110,7 @@ const Profile = () => {
                 entering={FadeInDown.delay(index * 50)
                   .springify()
                   .damping(14)}
-                style={[styles.listItem,{backgroundColor: currentTheme === 'dark' ? colors.neutral700: colors.white}]}
+                style={[styles.listItem,{backgroundColor: currentTheme === 'dark' ? colors.neutral900: colors.white}]}
               >
                 <TouchableOpacity
                   style={styles.flexRow}

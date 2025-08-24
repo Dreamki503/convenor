@@ -1,3 +1,5 @@
+import Button from "@/components/Button";
+import Input from "@/components/Input";
 import ScreenWrapper from "@/components/ScreenWrapper";
 import SpaceCard from "@/components/SpaceCard";
 import TaskCard from "@/components/taskCard";
@@ -8,9 +10,20 @@ import { useSpace } from "@/contexts/spaceContext";
 import { ThemeContext } from "@/contexts/themeContext";
 import { scale, verticalScale } from "@/utils/styling";
 import { useRouter } from "expo-router";
-import * as Icons from 'phosphor-react-native';
-import React, { useContext } from "react";
-import { Dimensions, FlatList, Platform, ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
+import { getAuth } from "firebase/auth";
+import * as Icons from "phosphor-react-native";
+import React, { useContext, useEffect, useState } from "react";
+import {
+  Alert,
+  Dimensions,
+  FlatList,
+  Modal,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  TouchableOpacity,
+  View,
+} from "react-native";
 
 const { height } = Dimensions.get("window");
 
@@ -18,170 +31,514 @@ type MetricProps = {
   icon: string;
   value: string;
   title: string;
-}
+};
 
 const Dashboard = () => {
   const { currentTheme } = useContext(ThemeContext);
-  const {user} = useAuth();
+  const { user } = useAuth();
   const { createSpace, spaces, getUserSpaces, joinSpace } = useSpace();
+  const [title, setTitle] = useState("");
+  const [code, setCode] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [modalVisible, setModalVisible] = useState(false);
+  const [modalCreateVisible, setModalCreateVisible] = useState(false);
+  const [modalJoinVisible, setModalJoinVisible] = useState(false);
 
-  const router = useRouter()
+  const router = useRouter();
+  const auth = getAuth();
+  const currentUser = auth.currentUser;
+
+  useEffect(() => {
+    if (!currentUser?.uid) return;
+
+    // Call function from provider to listen for updates
+    const unsubscribe = getUserSpaces(currentUser.uid);
+
+    // Clean up listener when component unmounts
+    return () => unsubscribe();
+  }, [currentUser?.uid]);
+
+  const openModal = () => {
+    setModalVisible(true);
+  };
+
+  const closeModal = () => {
+    setModalVisible(false);
+  };
+
+  const openCreate = () => {
+    setModalCreateVisible(true);
+    closeModal();
+  };
+  const closeCreate = () => {
+    setModalCreateVisible(false);
+  };
+
+  const openJoin = () => {
+    setModalJoinVisible(true);
+    closeModal();
+  };
+
+  const closeJoin = () => {
+    setModalJoinVisible(false);
+  };
+
+  const handleAddSpace = async () => {
+    if (!title.trim()) {
+      alert("Please enter a title");
+      return;
+    }
+
+    setIsLoading(true);
+    const res = await createSpace(title);
+    setIsLoading(false);
+    closeCreate();
+    setTitle("");
+
+    if (!res.success) {
+      console.log(res.msg || "Failed to create");
+    } else {
+      console.log("Created successfully!");
+    }
+  };
+
+  const handleJoinSpace = async () => {
+    if (!currentUser) {
+      Alert.alert("You must be logged in to join a space.");
+      return;
+    }
+
+    setIsLoading(true);
+    const res = await joinSpace(code.trim(), currentUser.uid);
+    setIsLoading(false);
+    closeJoin();
+    setCode("");
+
+    if (!res.success) {
+      console.log(res.msg || "Failed to join");
+    } else {
+      console.log("Joined successfully!");
+    }
+  };
 
   const spaceData = [
     ...spaces,
-    { id: "1", title: "Frequentia", image: require("../../assets/images/onboarding1.png") },
-    { id: "2", title: "Cybernetics", image: require("../../assets/images/onboarding2.png") },
-    { id: "3", title: "Student Council", image: require("../../assets/images/onboarding3.png") },
+    // {
+    //   id: "1",
+    //   title: "Frequentia",
+    //   image: require("../../assets/images/onboarding1.png"),
+    // },
+    // {
+    //   id: "2",
+    //   title: "Cybernetics",
+    //   image: require("../../assets/images/onboarding2.png"),
+    // },
+    // {
+    //   id: "3",
+    //   title: "Student Council",
+    //   image: require("../../assets/images/onboarding3.png"),
+    // },
   ];
 
   const taskData = [
-    { id: "1", title: "Frequentia", description: "Loreum Ipsum Loreum Ipsum Loreum Ipsum Loreum Ipsum Loreum Ipsum Loreum Ipsum", status: "pending"},
-    { id: "2", title: "Cybernetics", description: "Loreum Ipsum Loreum Ipsum Loreum Ipsum Loreum Ipsum Loreum Ipsum Loreum Ipsum", status: "ongoing" },
-    { id: "3", title: "Student Council", description: "Loreum Ipsum Loreum Ipsum Loreum Ipsum Loreum Ipsum Loreum Ipsum Loreum Ipsum", status: "completed" },
+    {
+      id: "1",
+      title: "Frequentia",
+      description:
+        "Loreum Ipsum Loreum Ipsum Loreum Ipsum Loreum Ipsum Loreum Ipsum Loreum Ipsum",
+      status: "pending",
+    },
+    {
+      id: "2",
+      title: "Cybernetics",
+      description:
+        "Loreum Ipsum Loreum Ipsum Loreum Ipsum Loreum Ipsum Loreum Ipsum Loreum Ipsum",
+      status: "ongoing",
+    },
+    {
+      id: "3",
+      title: "Student Council",
+      description:
+        "Loreum Ipsum Loreum Ipsum Loreum Ipsum Loreum Ipsum Loreum Ipsum Loreum Ipsum",
+      status: "completed",
+    },
   ];
 
   const getIconComponent = (iconName: string) => {
     switch (iconName) {
-        case 'spaces':
-            return <Icons.UsersIcon size={24} color="#4C6FFF" weight="regular" />;
-        case 'completed':
-            return <Icons.CheckCircleIcon size={24} color="#10B981" weight="regular" />;
-        case 'active':
-            return <Icons.ClockIcon size={24} color="#F59E0B" weight="regular" />
-        case 'events':
-            return <Icons.ClockIcon size={24} color="#F59E0B" weight="regular" />
-        default:
-            return <Icons.UsersIcon size={24} color="#4C6FFF" weight="regular" />;
+      case "spaces":
+        return <Icons.UsersIcon size={24} color="#4C6FFF" weight="regular" />;
+      case "completed":
+        return (
+          <Icons.CheckCircleIcon size={24} color="#10B981" weight="regular" />
+        );
+      case "active":
+        return <Icons.ClockIcon size={24} color="#F59E0B" weight="regular" />;
+      case "events":
+        return (
+          <Icons.CalendarIcon
+            size={24}
+            color={colors.darkBlue}
+            weight="regular"
+          />
+        );
+      default:
+        return <Icons.UsersIcon size={24} color="#4C6FFF" weight="regular" />;
     }
-};
+  };
 
-  const MetricCards = ({icon, value, title}: MetricProps) => {
+  const MetricCards = ({ icon, value, title }: MetricProps) => {
     return (
-          <View style={[styles.metricCard,{backgroundColor: currentTheme === 'dark' ? colors.neutral700 : colors.white}]}>
-            <View style={styles.metricIcon}>
-              {getIconComponent(icon)}
-            </View>
-            <Typo style={styles.metricValue}>{value}</Typo>
-            <Typo size={15} style={{color: currentTheme === 'dark' ? colors.graylight : '#6B7280', textAlign: "center",}} fontWeight={"500"}>{title}</Typo>
-          </View>
-    )
-  }
+      <View
+        style={[
+          styles.metricCard,
+          {
+            backgroundColor:
+              currentTheme === "dark" ? colors.neutral900 : colors.white,
+          },
+        ]}
+      >
+        <View style={styles.metricIcon}>{getIconComponent(icon)}</View>
+        <Typo style={styles.metricValue}>{value}</Typo>
+        <Typo
+          size={15}
+          style={{
+            color: currentTheme === "dark" ? colors.graylight : "#6B7280",
+            textAlign: "center",
+          }}
+          fontWeight={"500"}
+        >
+          {title}
+        </Typo>
+      </View>
+    );
+  };
 
   return (
-    <ScreenWrapper style={{paddingTop: 0, marginTop: 0}}>
+    <ScreenWrapper style={{ paddingTop: 0, marginTop: 0 }}>
       <View style={styles.container}>
-          <View style={[styles.header,{backgroundColor: currentTheme === 'dark' ? colors.neutral700 : colors.white, borderBottomColor: currentTheme === 'dark' ? colors.neutral800 : "#E5E7EB"}]}>
-            <View style={styles.welcomeText}>
-              <Typo size={30} fontWeight={"800"} color={colors.darkBlue}>
-                Good morning,
-              </Typo>
-              <Typo size={24} fontWeight={"600"} color={colors.darkBlue}>
-                {user?.name}
-              </Typo>
-            </View>
-            <TouchableOpacity style={styles.bellContainer}>
-              <Icons.BellIcon size={28} color={colors.white} weight="fill"  />
-            </TouchableOpacity>
+        <View
+          style={[
+            styles.header,
+            {
+              backgroundColor:
+                currentTheme === "dark" ? colors.neutral900 : colors.white,
+              borderBottomColor:
+                currentTheme === "dark" ? colors.neutral800 : "#E5E7EB",
+            },
+          ]}
+        >
+          <View style={styles.welcomeText}>
+            <Typo size={30} fontWeight={"800"} color={colors.darkBlue}>
+              Good morning,
+            </Typo>
+            <Typo size={24} fontWeight={"600"} color={colors.darkBlue}>
+              {user?.name}
+            </Typo>
+          </View>
+          <TouchableOpacity style={styles.bellContainer}>
+            <Icons.BellIcon size={28} color={colors.white} weight="fill" />
+          </TouchableOpacity>
         </View>
         <ScrollView>
-
-        {/* Metrics */}
-        <View style={styles.metricsContainer}>
-          <View style={styles.metricSection}>
-          <MetricCards title={"Active Spaces"} value = {"10"} icon={'spaces'} />
-          <MetricCards title={"Completed Tasks"} value = {"10"} icon={'completed'} />
-          </View>
-          <View style={styles.metricSection}>
-          <MetricCards title={"Active Tasks"} value = {"10"} icon={'active'} />
-          <MetricCards title={"Upcoming Events"} value = {"10"} icon={'events'} />
-          </View>
-        </View>
-
-        {/* Tasks */}
-        <View style={styles.itemContainer}>
-          <View style={styles.itemHeader}>
-            <Typo size={24} fontWeight={"600"}>Tasks</Typo>
-            <TouchableOpacity style={{backgroundColor: colors.primary, padding: scale(5), borderRadius: 100}}>
-              <Icons.ArrowRightIcon size={30} color={colors.white} weight="bold" />
-            </TouchableOpacity>
-          </View>
-        <FlatList
-          data={taskData}
-          keyExtractor={(item, index) =>
-            item?.id?.toString() ?? `empty-${index}`
-          }
-          renderItem={({ item }) => {
-            if (!item) return null;
-
-            return(
-              <TaskCard
-                title={item.title}
-                description={item.description}
-                status={item.status}
-                onPress={() =>
-                  router.push({
-                    pathname: "/(modals)/spaceModal",
-                    params: { spaceId: item.id },
-                  })
-                }
+          {/* Metrics */}
+          <View style={styles.metricsContainer}>
+            <View style={styles.metricSection}>
+              <MetricCards
+                title={"Active Spaces"}
+                value={spaceData?.length.toString()}
+                icon={"spaces"}
               />
-            )
-          }}
-          scrollEventThrottle={16}
-          horizontal={true}
-          bounces={false}
-          pagingEnabled={false}
-          decelerationRate="fast"
-          snapToAlignment="start"
-          snapToInterval={verticalScale(300) + spacingX._15}
-          contentContainerStyle={{ paddingHorizontal: spacingX._20 }}
-          showsHorizontalScrollIndicator={false}
-        />
-        </View>
-
-        {/* Spaces */}
-        <View style={styles.itemContainer}>
-          <View style={styles.itemHeader}>
-            <Typo size={24} fontWeight={"600"}>Spaces</Typo>
-            <TouchableOpacity style={{backgroundColor: colors.primary, height: verticalScale(40),width: verticalScale(40), justifyContent: 'center', alignItems: 'center', borderRadius: 100}}>
-              <Icons.PlusIcon size={26} color={colors.white} weight="bold"/>
-            </TouchableOpacity>
-          </View>
-        <FlatList
-          data={spaceData}
-          keyExtractor={(item, index) =>
-            item?.id?.toString() ?? `empty-${index}`
-          }
-          renderItem={({ item }) => {
-            if (!item) return null;
-
-            return(
-              <SpaceCard
-                title={item.title}
-                image={item.image}
-                onPress={() =>
-                  router.push({
-                    pathname: "/(modals)/spaceModal",
-                    params: { spaceId: item.id },
-                  })
-                }
+              <MetricCards
+                title={"Completed Tasks"}
+                value={"10"}
+                icon={"completed"}
               />
-            )
-          }}
-          scrollEventThrottle={16}
-          horizontal={true}
-          bounces={false}
-          pagingEnabled={false}
-          decelerationRate="fast"
-          snapToAlignment="start"
-          snapToInterval={verticalScale(300) + spacingX._15}
-          contentContainerStyle={{ paddingHorizontal: spacingX._20 }}
-          showsHorizontalScrollIndicator={false}
-        />
-        </View>          
+            </View>
+            <View style={styles.metricSection}>
+              <MetricCards
+                title={"Active Tasks"}
+                value={"10"}
+                icon={"active"}
+              />
+              <MetricCards
+                title={"Upcoming Events"}
+                value={"10"}
+                icon={"events"}
+              />
+            </View>
+          </View>
 
+          {/* Tasks */}
+          <View style={styles.itemContainer}>
+            <View style={styles.itemHeader}>
+              <Typo size={24} fontWeight={"600"}>
+                Tasks
+              </Typo>
+              <TouchableOpacity
+                style={{
+                  backgroundColor: colors.primary,
+                  padding: scale(5),
+                  borderRadius: 100,
+                }}
+              >
+                <Icons.ArrowRightIcon
+                  size={30}
+                  color={colors.white}
+                  weight="bold"
+                />
+              </TouchableOpacity>
+            </View>
+            <FlatList
+              data={taskData}
+              keyExtractor={(item, index) =>
+                item?.id?.toString() ?? `empty-${index}`
+              }
+              renderItem={({ item }) => {
+                if (!item) return null;
+
+                return (
+                  <TaskCard
+                    title={item.title}
+                    description={item.description}
+                    status={item.status}
+                    onPress={() =>
+                      router.push({
+                        pathname: "/(modals)/spaceModal",
+                        params: { spaceId: item.id },
+                      })
+                    }
+                  />
+                );
+              }}
+              scrollEventThrottle={16}
+              horizontal={true}
+              bounces={false}
+              pagingEnabled={false}
+              decelerationRate="fast"
+              snapToAlignment="start"
+              snapToInterval={verticalScale(300) + spacingX._15}
+              contentContainerStyle={{ paddingHorizontal: spacingX._20 }}
+              showsHorizontalScrollIndicator={false}
+            />
+          </View>
+
+          {/* Spaces */}
+          <View style={styles.itemContainer}>
+            <View style={styles.itemHeader}>
+              <Typo size={24} fontWeight={"600"}>
+                Spaces
+              </Typo>
+              <TouchableOpacity
+                onPress={openModal}
+                style={{
+                  backgroundColor: colors.primary,
+                  height: verticalScale(40),
+                  width: verticalScale(40),
+                  justifyContent: "center",
+                  alignItems: "center",
+                  borderRadius: 100,
+                }}
+              >
+                <Icons.PlusIcon size={26} color={colors.white} weight="bold" />
+              </TouchableOpacity>
+            </View>
+            <FlatList
+              data={spaceData}
+              keyExtractor={(item, index) =>
+                item?.id?.toString() ?? `empty-${index}`
+              }
+              renderItem={({ item }) => {
+                if (!item) return null;
+
+                return (
+                  <SpaceCard
+                    title={item.title}
+                    image={item.image}
+                    onPress={() =>
+                      router.push({
+                        pathname: "/(modals)/spaceModal",
+                        params: { spaceId: item.id },
+                      })
+                    }
+                  />
+                );
+              }}
+              scrollEventThrottle={16}
+              horizontal={true}
+              bounces={false}
+              pagingEnabled={false}
+              decelerationRate="fast"
+              snapToAlignment="start"
+              snapToInterval={verticalScale(300) + spacingX._15}
+              contentContainerStyle={{ paddingHorizontal: spacingX._20 }}
+              showsHorizontalScrollIndicator={false}
+            />
+          </View>
         </ScrollView>
 
+        {/* card modal */}
+        <Modal
+          visible={modalVisible}
+          onRequestClose={closeModal}
+          animationType="slide"
+          transparent={true}
+        >
+          <View style={styles.modalContainer}>
+            <View
+              style={[
+                styles.modalForm,
+                {
+                  backgroundColor:
+                    currentTheme === "dark" ? colors.neutral700 : colors.white,
+                },
+              ]}
+            >
+              <View
+                style={{
+                  gap: 5,
+                  marginTop: spacingY._5,
+                  flexDirection: "row",
+                  justifyContent: "space-between",
+                }}
+              >
+                <Typo
+                  size={20}
+                  fontWeight={"800"}
+                  style={{ marginLeft: spacingX._20 }}
+                >
+                  Let's Get Started
+                </Typo>
+                <TouchableOpacity onPress={closeModal}>
+                  <Icons.XIcon
+                    size={18}
+                    color={
+                      currentTheme === "dark" ? colors.white : colors.black
+                    }
+                  />
+                </TouchableOpacity>
+              </View>
+              <View style={styles.modalBtn}>
+                <Button onPress={openCreate}>
+                  <Typo style={{ color: colors.white }}>Create a Space</Typo>
+                </Button>
+                <Button onPress={openJoin}>
+                  <Typo style={{ color: colors.white }}>Join a Space</Typo>
+                </Button>
+              </View>
+            </View>
+          </View>
+        </Modal>
+
+        {/* create space modal */}
+        <Modal
+          visible={modalCreateVisible}
+          onRequestClose={closeCreate}
+          animationType="slide"
+          transparent={true}
+        >
+          <View style={styles.modalContainer}>
+            <View
+              style={[
+                styles.modalForm,
+                {
+                  backgroundColor:
+                    currentTheme === "dark" ? colors.neutral700 : colors.white,
+                },
+              ]}
+            >
+              <View
+                style={{
+                  gap: 5,
+                  marginTop: spacingY._5,
+                  flexDirection: "row",
+                  justifyContent: "space-between",
+                }}
+              >
+                <Typo
+                  size={20}
+                  fontWeight={"800"}
+                  style={{ marginLeft: spacingX._20 }}
+                >
+                  Almost there...
+                </Typo>
+                <TouchableOpacity onPress={closeCreate}>
+                  <Icons.XIcon
+                    size={18}
+                    color={
+                      currentTheme === "dark" ? colors.white : colors.black
+                    }
+                  />
+                </TouchableOpacity>
+              </View>
+              <View style={styles.modalBtn}>
+                <Input
+                  placeholder="Enter space title"
+                  value={title}
+                  onChangeText={setTitle}
+                />
+                <Button onPress={handleAddSpace} loading={isLoading}>
+                  <Typo style={{ color: colors.white }}>Create</Typo>
+                </Button>
+              </View>
+            </View>
+          </View>
+        </Modal>
+
+        {/* Join space modal */}
+        <Modal
+          visible={modalJoinVisible}
+          onRequestClose={closeJoin}
+          animationType="slide"
+          transparent={true}
+        >
+          <View style={styles.modalContainer}>
+            <View
+              style={[
+                styles.modalForm,
+                {
+                  backgroundColor:
+                    currentTheme === "dark" ? colors.neutral700 : colors.white,
+                },
+              ]}
+            >
+              <View
+                style={{
+                  gap: 5,
+                  marginTop: spacingY._5,
+                  flexDirection: "row",
+                  justifyContent: "space-between",
+                }}
+              >
+                <Typo
+                  size={20}
+                  fontWeight={"800"}
+                  style={{ marginLeft: spacingX._20 }}
+                >
+                  Almost there...
+                </Typo>
+                <TouchableOpacity onPress={closeJoin}>
+                  <Icons.XIcon
+                    size={18}
+                    color={
+                      currentTheme === "dark" ? colors.white : colors.black
+                    }
+                  />
+                </TouchableOpacity>
+              </View>
+              <View style={styles.modalBtn}>
+                <Input
+                  placeholder="Enter space code"
+                  value={code}
+                  onChangeText={setCode}
+                />
+                <Button onPress={handleJoinSpace} loading={isLoading}>
+                  <Typo style={{ color: colors.white }}>Join</Typo>
+                </Button>
+              </View>
+            </View>
+          </View>
+        </Modal>
       </View>
     </ScreenWrapper>
   );
@@ -196,8 +553,8 @@ const styles = StyleSheet.create({
   header: {
     gap: 5,
     paddingTop: Platform.OS == "ios" ? height * 0.06 : 50,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    justifyContent: "space-between",
     borderBottomWidth: 1,
     paddingHorizontal: spacingX._20,
     paddingBottom: spacingY._10,
@@ -209,15 +566,15 @@ const styles = StyleSheet.create({
   },
   welcomeText: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'flex-start',
+    justifyContent: "center",
+    alignItems: "flex-start",
   },
   bellContainer: {
     marginTop: spacingY._10,
     height: verticalScale(45),
     width: verticalScale(45),
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
     backgroundColor: colors.primary,
     borderRadius: 100,
   },
@@ -229,7 +586,7 @@ const styles = StyleSheet.create({
   },
   metricSection: {
     gap: scale(10),
-    flexDirection: 'row'
+    flexDirection: "row",
   },
   metricCard: {
     flex: 1,
@@ -266,5 +623,24 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     marginBottom: spacingY._15,
-  }
+  },
+  modalContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  modalForm: {
+    width: verticalScale(350),
+    height: verticalScale(250),
+    borderRadius: radius._30,
+    borderCurve: "continuous",
+    justifyContent: "center",
+    gap: spacingY._20,
+    paddingHorizontal: spacingX._20,
+    elevation: 4,
+  },
+  modalBtn: {
+    gap: spacingY._20,
+    paddingHorizontal: spacingX._15,
+  },
 });

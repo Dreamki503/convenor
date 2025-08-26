@@ -24,7 +24,7 @@ const Profile = () => {
     {
       title: "Edit Profile",
       icon: <Icons.UserIcon size={26} color={colors.white} weight="fill" />,
-      routeName: "/(modals)/profileModal",
+      routeName: "/(modals)/(profile)/profileModal",
       bgColor: "#6366f1",
     },
     {

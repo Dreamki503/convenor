@@ -17,27 +17,28 @@ export default function index() {
 
       if (!isMounted) return;
 
-      if (currentSession) {
-        setTimeout(() => {
+      setTimeout(() => {
+        if (currentSession) {
           router.replace("/(tabs)/dashboard");
-        }, 2000);
-      } else {
-        setTimeout(() => {
+        } else {
           router.replace("/(auth)/onboarding");
-        }, 2000);
-      }
+        }
+      }, 2000);
     }
 
     bootstrap();
 
     // Listen for auth state changes
     const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!isMounted) return;
-      if (session) {
-        router.replace("/(tabs)/dashboard");
-      } else {
-        router.replace("/(auth)/onboarding");
-      }
+      setTimeout(() => {
+        if (!isMounted) return;
+
+        if (session) {
+          router.replace("/(tabs)/dashboard");
+        } else {
+          router.replace("/(auth)/onboarding");
+        }
+      }, 2000);
     });
 
     return () => {

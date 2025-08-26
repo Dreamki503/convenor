@@ -8,27 +8,25 @@ import { useAuth } from "@/contexts/authContext";
 import { verticalScale } from "@/utils/styling";
 import { useRouter } from "expo-router";
 import * as Icons from "phosphor-react-native";
-import React, { useRef, useState } from "react";
+import React, { useState } from "react";
 import { Alert, Pressable, StyleSheet, View } from "react-native";
 
 export default function Login() {
-  const emailRef = useRef("");
-  const passwordRef = useRef("");
   const [isLoading, setIsLoading] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const router = useRouter();
-  const { login: loginUser } = useAuth();
+  const { login, user } = useAuth();
+  console.log(user);
 
   const handleSubmit = async () => {
-    if (!emailRef.current || !passwordRef.current) {
+    if (!email || !password) {
       Alert.alert("Login", "Please fill all the fields");
       return;
     }
     setIsLoading(true);
-    const res = await loginUser(emailRef.current, passwordRef.current);
+    await login(email, password);
     setIsLoading(false);
-    if (!res.success) {
-      Alert.alert("Login", res.msg);
-    }
   };
 
   return (
@@ -51,7 +49,8 @@ export default function Login() {
           </Typo>
           <Input
             placeholder="Enter your email"
-            onChangeText={(value) => (emailRef.current = value)}
+            value={email}
+            onChangeText={setEmail}
             icons={
               <Icons.AtIcon
                 size={verticalScale(26)}
@@ -63,7 +62,8 @@ export default function Login() {
           <Input
             placeholder="Enter your password"
             secureTextEntry
-            onChangeText={(value) => (passwordRef.current = value)}
+            value={password}
+            onChangeText={setPassword}
             icons={
               <Icons.LockIcon
                 size={verticalScale(26)}
@@ -78,7 +78,7 @@ export default function Login() {
           </Typo>
 
           <Button loading={isLoading} onPress={handleSubmit}>
-            <Typo fontWeight={"700"} size={21} style={{color: colors.white}}>
+            <Typo fontWeight={"700"} size={21} style={{ color: colors.white }}>
               Login
             </Typo>
           </Button>
@@ -87,7 +87,11 @@ export default function Login() {
         <View style={styles.footer}>
           <Typo size={15}>Don't have an account?</Typo>
           <Pressable onPress={() => router.navigate("/(auth)/register")}>
-            <Typo size={15} fontWeight={"700"} style={{color: colors.primary}}>
+            <Typo
+              size={15}
+              fontWeight={"700"}
+              style={{ color: colors.primary }}
+            >
               Sign up
             </Typo>
           </Pressable>

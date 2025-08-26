@@ -1,17 +1,53 @@
 import ScreenWrapper from "@/components/ScreenWrapper";
+import { supabase } from "@/config/supabaseClient";
+import { colors } from "@/constants/theme";
 import { useRouter } from "expo-router";
 import React, { useEffect } from "react";
 import { Image, StyleSheet, View } from "react-native";
 
 export default function index() {
   const router = useRouter();
+
   useEffect(() => {
-    setTimeout(() => {
-      // router.push("/(auth)/onboarding");
-    }, 2000);
-  }, []);
+    let isMounted = true;
+
+    async function bootstrap() {
+      const { data } = await supabase.auth.getSession();
+      const currentSession = data.session;
+
+      if (!isMounted) return;
+
+      if (currentSession) {
+        setTimeout(() => {
+          router.replace("/(tabs)/dashboard");
+        }, 2000);
+      } else {
+        setTimeout(() => {
+          router.replace("/(auth)/onboarding");
+        }, 2000);
+      }
+    }
+
+    bootstrap();
+
+    // Listen for auth state changes
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!isMounted) return;
+      if (session) {
+        router.replace("/(tabs)/dashboard");
+      } else {
+        router.replace("/(auth)/onboarding");
+      }
+    });
+
+    return () => {
+      isMounted = false;
+      sub.subscription.unsubscribe();
+    };
+  }, [router]);
+
   return (
-    <ScreenWrapper>
+    <ScreenWrapper style={{ backgroundColor: colors.primary }}>
       <View style={styles.container}>
         <Image
           style={styles.logo}

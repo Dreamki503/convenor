@@ -5,36 +5,53 @@ import * as Icons from "phosphor-react-native";
 import { Platform, StyleSheet, TouchableOpacity, View } from "react-native";
 
 interface CustomTabsProps extends BottomTabBarProps {
-  currentTheme?: 'light' | 'dark';
+  currentTheme?: "light" | "dark";
 }
 
 export default function CustomTabs({
   state,
   descriptors,
   navigation,
-  currentTheme = 'light',
+  currentTheme = "light",
 }: CustomTabsProps) {
-
   const tabbarIcons: any = {
     dashboard: (isFocused: boolean) => (
       <Icons.HouseIcon
         size={verticalScale(30)}
         weight="fill"
-        color={isFocused ? colors.primary : currentTheme === 'dark' ? colors.white : colors.gray}
+        color={
+          isFocused
+            ? colors.primary
+            : currentTheme === "dark"
+            ? colors.white
+            : colors.gray
+        }
       />
     ),
-    inbox: (isFocused: boolean) => (
+    calendar: (isFocused: boolean) => (
       <Icons.CalendarCheckIcon
         size={verticalScale(30)}
         weight="fill"
-        color={isFocused ? colors.primary : currentTheme === 'dark' ? colors.white : colors.gray}
+        color={
+          isFocused
+            ? colors.primary
+            : currentTheme === "dark"
+            ? colors.white
+            : colors.gray
+        }
       />
     ),
     profile: (isFocused: boolean) => (
       <Icons.UserIcon
         size={verticalScale(30)}
         weight="fill"
-        color={isFocused ? colors.primary : currentTheme === 'dark' ? colors.white : colors.gray}
+        color={
+          isFocused
+            ? colors.primary
+            : currentTheme === "dark"
+            ? colors.white
+            : colors.gray
+        }
       />
     ),
   };
@@ -43,8 +60,10 @@ export default function CustomTabs({
       style={[
         styles.tabbar,
         {
-          backgroundColor: currentTheme === 'dark' ? colors.black : colors.white,
-          borderTopColor: currentTheme === 'dark' ? colors.neutral800 : colors.graylight,
+          backgroundColor:
+            currentTheme === "dark" ? colors.black : colors.white,
+          borderTopColor:
+            currentTheme === "dark" ? colors.neutral800 : colors.graylight,
         },
       ]}
     >

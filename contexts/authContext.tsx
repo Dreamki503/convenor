@@ -1,12 +1,8 @@
-import { auth, firestore } from "@/config/firebase";
-import { AuthContextType, UserType } from "@/types";
+import { supabase } from "@/config/supabaseClient";
+import { AuthContextType, UserDataType, UserType } from "@/types";
+import { User } from "@supabase/supabase-js";
+import * as FileSystem from "expo-file-system";
 import { useRouter } from "expo-router";
-import {
-  createUserWithEmailAndPassword,
-  onAuthStateChanged,
-  signInWithEmailAndPassword,
-} from "firebase/auth";
-import { doc, getDoc, setDoc } from "firebase/firestore";
 import { createContext, useContext, useEffect, useState } from "react";
 
 const AuthContext = createContext<AuthContextType | null>(null);
@@ -15,82 +11,135 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
   const [user, setUser] = useState<UserType>(null);
+  const [session, setSession] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
   const router = useRouter();
 
+  const mapSupabaseUser = (user: User | null): UserType => {
+    if (!user) return null;
+    return {
+      uid: user.id,
+      email: user.email,
+      name: user.user_metadata?.display_name ?? null,
+      image: user.user_metadata?.avatar_url ?? null,
+    };
+  };
+
   useEffect(() => {
-    const unsub = onAuthStateChanged(auth, (firebaseUser) => {
-      if (firebaseUser) {
-        setUser({
-          uid: firebaseUser?.uid,
-          email: firebaseUser?.email,
-          name: firebaseUser?.displayName,
-        });
-        updateUserData(firebaseUser.uid);
-        router.replace("/(tabs)/dashboard");
-      } else {
-        setUser(null);
-        router.replace("/(auth)/onboarding");
-      }
+    // Get current session on mount
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setSession(session);
+      setUser(mapSupabaseUser(session?.user ?? null));
+      setLoading(false);
     });
-    return () => unsub();
+
+    // Listen for changes (login, logout)
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setSession(session);
+      setUser(mapSupabaseUser(session?.user ?? null));
+    });
+
+    return () => subscription.unsubscribe();
   }, []);
 
   const login = async (email: string, password: string) => {
-    try {
-      await signInWithEmailAndPassword(auth, email, password);
-      return { success: true };
-    } catch (error: any) {
-      let msg = error.message;
-      console.log("error message: ", msg);
-      if (msg.includes("(auth/invalid-credential)"))
-        msg = "Invalid email or password";
-      if (msg.includes("(auth/invalid-email)")) msg = "Enter a valid email";
-      return { success: false, msg };
+    const { error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+    if (error) {
+      console.log("Error logging in");
+    } else {
+      router.replace("/(tabs)/dashboard");
     }
   };
 
   const register = async (email: string, password: string, name: string) => {
+    await supabase.auth.signUp({
+      email,
+      password,
+      options: { data: { display_name: name } },
+    });
+  };
+
+  const signOut = async () => {
+    const { error } = await supabase.auth.signOut();
+    if (!error) {
+      router.replace("/(auth)/onboarding");
+    } else {
+      console.log("Error logging out");
+    }
+  };
+
+  const uploadImage = async (uri: string): Promise<string | null> => {
     try {
-      let response = await createUserWithEmailAndPassword(
-        auth,
-        email,
-        password
-      );
-      await setDoc(doc(firestore, "users", response?.user?.uid), {
-        name,
-        email,
-        uid: response?.user?.uid,
+      const base64 = await FileSystem.readAsStringAsync(uri, {
+        encoding: FileSystem.EncodingType.Base64,
       });
-      return { success: true };
-    } catch (error: any) {
-      let msg = error.message;
-      console.log("error message: ", msg);
-      if (msg.includes("(auth/invalid-email)")) msg = "Enter a valid email";
-      if (msg.includes("(auth/email-already-in-use)"))
-        msg = "Account already exits";
-      return { success: false, msg };
+
+      // Convert base64 to Uint8Array
+      const buffer = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+      const filePath = `${user?.uid}.jpg`;
+
+      // await supabase.storage.from("user_images").remove([`${user?.uid}.jpg`]);
+      const { error } = await supabase.storage
+        .from("user_images")
+        .upload(filePath, buffer, {
+          contentType: "image/jpg",
+          upsert: false,
+        });
+
+      if (error) {
+        console.error("Error uploading image: ", error.message);
+        return null;
+      }
+
+      const { data } = supabase.storage
+        .from("user_images")
+        .getPublicUrl(filePath);
+
+      return data.publicUrl;
+    } catch (err) {
+      console.error("Upload failed:", err);
+      return null;
+    }
+  };
+
+  const updateUser = async (data: UserDataType) => {
+    try {
+      const { name, image } = data;
+      let imageUrl = null;
+
+      if (image?.uri) {
+        imageUrl = await uploadImage(image.uri);
+      }
+
+      const { data: user, error } = await supabase.auth.updateUser({
+        data: {
+          ...(name && { display_name: name }),
+          ...(imageUrl && { avatar_url: imageUrl }),
+        },
+      });
+
+      if (error) {
+        return { success: false, msg: error.message };
+      }
+
+      return { success: true, user };
+    } catch (err: any) {
+      return { success: false, msg: err.message || "Unknown error" };
     }
   };
 
   const updateUserData = async (uid: string) => {
-    try {
-      const docRef = doc(firestore, "users", uid);
-      const docSnap = await getDoc(docRef);
-
-      if (docSnap.exists()) {
-        const data = docSnap.data();
-        const userData: UserType = {
-          uid: data?.uid,
-          email: data.email || null,
-          name: data.name || null,
-          image: data.image || null,
-        };
-        setUser({ ...userData });
-      }
-    } catch (error: any) {
-      let msg = error.message;
-      // return {success: false, msg}
-      console.log("error", error);
+    const {
+      data: { user },
+      error,
+    } = await supabase.auth.getUser();
+    if (!error && user) {
+      setUser(mapSupabaseUser(user)); // Your existing mapping logic
     }
   };
 
@@ -99,6 +148,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     setUser,
     login,
     register,
+    signOut,
+    uploadImage,
+    updateUser,
     updateUserData,
   };
 

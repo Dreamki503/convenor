@@ -8,12 +8,12 @@ const _layout = () => {
   const { currentTheme } = useContext(ThemeContext);
 
   return (
-    <Tabs 
-      tabBar={(props) => <CustomTabs {...props} currentTheme={currentTheme} />} 
+    <Tabs
+      tabBar={(props) => <CustomTabs {...props} currentTheme={currentTheme} />}
       screenOptions={{ headerShown: false }}
     >
       <Tabs.Screen name="dashboard" options={{ title: "Home" }} />
-      <Tabs.Screen name="inbox" options={{ title: "Inbox" }} />
+      <Tabs.Screen name="calendar" options={{ title: "Calendar" }} />
       <Tabs.Screen name="profile" options={{ title: "Profile" }} />
     </Tabs>
   );

@@ -129,16 +129,12 @@ export type UserDataType = {
 export type AuthContextType = {
   user: UserType;
   setUser: Function;
-  login: (
-    email: string,
-    password: string
-  ) => Promise<{ success: boolean; msg?: string }>;
-  register: (
-    email: string,
-    password: string,
-    name: string
-  ) => Promise<{ success: boolean; msg?: string }>;
-  updateUserData: (userId: string) => Promise<void>;
+  login: Function;
+  register: Function;
+  signOut : Function;
+  uploadImage: Function;
+  updateUser: Function;
+  updateUserData: Function;
 };
 
 export type ResponseType = {

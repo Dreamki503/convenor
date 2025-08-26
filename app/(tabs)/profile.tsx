@@ -1,7 +1,7 @@
 import Header from "@/components/Header";
 import ScreenWrapper from "@/components/ScreenWrapper";
 import Typo from "@/components/Typo";
-import { auth } from "@/config/firebase";
+import { supabase } from "@/config/supabaseClient";
 import { colors, radius, spacingX, spacingY } from "@/constants/theme";
 import { useAuth } from "@/contexts/authContext";
 import { ThemeContext } from "@/contexts/themeContext";
@@ -10,16 +10,15 @@ import { accountOptionType } from "@/types";
 import { verticalScale } from "@/utils/styling";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
-import { signOut } from "firebase/auth";
 import * as Icons from "phosphor-react-native";
 import React, { useContext } from "react";
 import { Alert, StyleSheet, TouchableOpacity, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 
 const Profile = () => {
-  const { user } = useAuth();
   const router = useRouter();
-  const {currentTheme} = useContext(ThemeContext)
+  const { currentTheme } = useContext(ThemeContext);
+  const { user, signOut } = useAuth();
 
   const accountOption: accountOptionType[] = [
     {
@@ -31,7 +30,7 @@ const Profile = () => {
     {
       title: "Settings",
       icon: <Icons.GearSixIcon size={26} color={colors.white} weight="fill" />,
-      routeName: '/(modals)/settingModal',
+      routeName: "/(modals)/settingModal",
       bgColor: "#059669",
     },
     {
@@ -47,7 +46,12 @@ const Profile = () => {
   ];
 
   const handleLogout = async () => {
-    await signOut(auth);
+    const { error } = await supabase.auth.signOut();
+    if (error) {
+      Alert.alert("Logout failed", error.message);
+      return;
+    }
+    router.replace("/(auth)/onboarding");
   };
 
   const showLogoutAlert = () => {
@@ -59,7 +63,7 @@ const Profile = () => {
       },
       {
         text: "Logout",
-        onPress: () => handleLogout(),
+        onPress: () => signOut(),
         style: "destructive",
       },
     ]);
@@ -92,12 +96,10 @@ const Profile = () => {
           </View>
           {/* name and email */}
           <View style={styles.nameContainer}>
-            <Typo size={24} fontWeight={"600"} color={colors.neurtal100}>
+            <Typo size={24} fontWeight={"600"}>
               {user?.name}
             </Typo>
-            <Typo size={15} color={colors.neutral400}>
-              {user?.email}
-            </Typo>
+            <Typo size={15}>{user?.email}</Typo>
           </View>
         </View>
 
@@ -110,7 +112,15 @@ const Profile = () => {
                 entering={FadeInDown.delay(index * 50)
                   .springify()
                   .damping(14)}
-                style={[styles.listItem,{backgroundColor: currentTheme === 'dark' ? colors.neutral900: colors.white}]}
+                style={[
+                  styles.listItem,
+                  {
+                    backgroundColor:
+                      currentTheme === "dark"
+                        ? colors.neutral900
+                        : colors.white,
+                  },
+                ]}
               >
                 <TouchableOpacity
                   style={styles.flexRow}
@@ -131,7 +141,9 @@ const Profile = () => {
                   <Icons.CaretRightIcon
                     size={verticalScale(20)}
                     weight="bold"
-                    color={currentTheme === 'dark' ? colors.white: colors.black}
+                    color={
+                      currentTheme === "dark" ? colors.white : colors.black
+                    }
                   />
                 </TouchableOpacity>
               </Animated.View>

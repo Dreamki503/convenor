@@ -8,7 +8,6 @@ import { colors, spacingX, spacingY } from "@/constants/theme";
 import { useAuth } from "@/contexts/authContext";
 import { ThemeContext } from "@/contexts/themeContext";
 import { getProfileImage } from "@/services/imageServices";
-import { updateUser } from "@/services/userService";
 import { UserDataType } from "@/types";
 import { scale, verticalScale } from "@/utils/styling";
 import { Image } from "expo-image";
@@ -25,13 +24,13 @@ import {
 } from "react-native";
 
 const profileModal = () => {
-  const { user, updateUserData } = useAuth();
+  const { user, updateUserData, updateUser, uploadImage } = useAuth();
   const router = useRouter();
   const [userData, setUserData] = useState<UserDataType>({
     name: "",
     image: null,
   });
-  const {currentTheme} = useContext(ThemeContext)
+  const { currentTheme } = useContext(ThemeContext);
 
   const [loading, setLoading] = useState(false);
 
@@ -45,7 +44,6 @@ const profileModal = () => {
   const onPickImage = async () => {
     let result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ["images"],
-      //   allowsEditing: true,
       aspect: [4, 3],
       quality: 0.5,
     });
@@ -56,14 +54,17 @@ const profileModal = () => {
   };
 
   const onSubmit = async () => {
-    let { name, image } = userData;
+    const { name, image } = userData;
+
     if (!name.trim()) {
       Alert.alert("User", "Please fill all the fields");
       return;
     }
+
     setLoading(true);
-    const res = await updateUser(user?.uid as string, userData);
+    const res = await updateUser({ name, image });
     setLoading(false);
+
     if (res.success) {
       updateUserData(user?.uid as string);
       router.back();
@@ -112,9 +113,17 @@ const profileModal = () => {
         </ScrollView>
       </View>
 
-      <View style={[styles.footer, {borderTopColor: currentTheme === 'dark' ? colors.neutral800 : colors.graylight}]}>
+      <View
+        style={[
+          styles.footer,
+          {
+            borderTopColor:
+              currentTheme === "dark" ? colors.neutral800 : colors.graylight,
+          },
+        ]}
+      >
         <Button onPress={onSubmit} loading={loading} style={{ flex: 1 }}>
-          <Typo fontWeight={"700"} style={{color: colors.white}}>
+          <Typo fontWeight={"700"} style={{ color: colors.white }}>
             Update
           </Typo>
         </Button>
@@ -173,6 +182,6 @@ const styles = StyleSheet.create({
   },
   inputContainer: {
     gap: spacingY._10,
-    paddingHorizontal: spacingX._7
+    paddingHorizontal: spacingX._7,
   },
 });

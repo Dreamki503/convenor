@@ -3,8 +3,9 @@ import Button from "@/components/Button";
 import Input from "@/components/Input";
 import ScreenWrapper from "@/components/ScreenWrapper";
 import Typo from "@/components/Typo";
+import { supabase } from "@/config/supabaseClient";
 import { colors, spacingX, spacingY } from "@/constants/theme";
-import { useAuth } from "@/contexts/authContext";
+// import { useAuth } from "@/contexts/authContext";
 import { verticalScale } from "@/utils/styling";
 import { useRouter } from "expo-router";
 import * as Icons from "phosphor-react-native";
@@ -16,26 +17,52 @@ export default function Register() {
   const passwordRef = useRef("");
   const nameRef = useRef("");
   const [isLoading, setIsLoading] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [username, setUsername] = useState("");
   const router = useRouter();
-  const { register: registerUser } = useAuth();
+  // const { register: registerUser } = useAuth();
 
-  const handleSubmit = async () => {
-    if (!emailRef.current || !passwordRef.current || !nameRef.current) {
-      Alert.alert("Sign up", "Please fill all the fields");
-      return;
-    }
+  // const handleSubmit = async () => {
+  //   if (!emailRef.current || !passwordRef.current || !nameRef.current) {
+  //     Alert.alert("Sign up", "Please fill all the fields");
+  //     return;
+  //   }
+  //   setIsLoading(true);
+  //   const res = await registerUser(
+  //     emailRef.current,
+  //     passwordRef.current,
+  //     nameRef.current
+  //   );
+  //   setIsLoading(false);
+  //   console.log("register result", res);
+  //   if (!res.success) {
+  //     Alert.alert("Sign up", res.msg);
+  //   }
+  // };
+
+  async function signUpWithEmail() {
     setIsLoading(true);
-    const res = await registerUser(
-      emailRef.current,
-      passwordRef.current,
-      nameRef.current
-    );
-    setIsLoading(false);
-    console.log("register result", res);
-    if (!res.success) {
-      Alert.alert("Sign up", res.msg);
+    const {
+      data: { session },
+      error,
+    } = await supabase.auth.signUp({
+      email: email,
+      password: password,
+      options: {
+        data: {
+          display_name: username,
+        },
+      },
+    });
+    if (session) {
+      router.push("/(tabs)/dashboard");
     }
-  };
+    if (error) Alert.alert(error.message);
+    if (!session)
+      Alert.alert("Please check your inbox for email verification!");
+    setIsLoading(false);
+  }
 
   return (
     <ScreenWrapper>
@@ -52,12 +79,13 @@ export default function Register() {
         </View>
 
         <View style={styles.form}>
-          <Typo size={16} style={{color: colors.grayDark}}>
+          <Typo size={16} style={{ color: colors.grayDark }}>
             Create an account to track all your work
           </Typo>
           <Input
             placeholder="Enter your name"
-            onChangeText={(value) => (nameRef.current = value)}
+            value={username}
+            onChangeText={(value) => setUsername(value)}
             icons={
               <Icons.UserIcon
                 size={verticalScale(26)}
@@ -68,7 +96,8 @@ export default function Register() {
           />
           <Input
             placeholder="Enter your email"
-            onChangeText={(value) => (emailRef.current = value)}
+            value={email}
+            onChangeText={(text) => setEmail(text)}
             icons={
               <Icons.AtIcon
                 size={verticalScale(26)}
@@ -80,7 +109,8 @@ export default function Register() {
           <Input
             placeholder="Enter your password"
             secureTextEntry
-            onChangeText={(value) => (passwordRef.current = value)}
+            value={password}
+            onChangeText={(text) => setPassword(text)}
             icons={
               <Icons.LockIcon
                 size={verticalScale(26)}
@@ -90,8 +120,8 @@ export default function Register() {
             }
           />
 
-          <Button loading={isLoading} onPress={handleSubmit}>
-            <Typo fontWeight={"700"} style={{color: colors.white}} size={21}>
+          <Button loading={isLoading} onPress={signUpWithEmail}>
+            <Typo fontWeight={"700"} style={{ color: colors.white }} size={21}>
               Sign up
             </Typo>
           </Button>
@@ -100,7 +130,11 @@ export default function Register() {
         <View style={styles.footer}>
           <Typo size={15}>Already have an account?</Typo>
           <Pressable onPress={() => router.navigate("/(auth)/login")}>
-            <Typo size={15} fontWeight={"700"} style={{color: colors.primary}}>
+            <Typo
+              size={15}
+              fontWeight={"700"}
+              style={{ color: colors.primary }}
+            >
               Login
             </Typo>
           </Pressable>

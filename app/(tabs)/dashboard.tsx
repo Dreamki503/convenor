@@ -6,15 +6,14 @@ import TaskCard from "@/components/taskCard";
 import Typo from "@/components/Typo";
 import { colors, radius, spacingX, spacingY } from "@/constants/theme";
 import { useAuth } from "@/contexts/authContext";
-import { useSpace } from "@/contexts/spaceContext";
+// import { useSpace } from "@/contexts/spaceContext";
 import { ThemeContext } from "@/contexts/themeContext";
 import { scale, verticalScale } from "@/utils/styling";
 import { useRouter } from "expo-router";
-import { getAuth } from "firebase/auth";
+// import { getAuth } from "firebase/auth";
 import * as Icons from "phosphor-react-native";
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useState } from "react";
 import {
-  Alert,
   Dimensions,
   FlatList,
   Modal,
@@ -36,7 +35,7 @@ type MetricProps = {
 const Dashboard = () => {
   const { currentTheme } = useContext(ThemeContext);
   const { user } = useAuth();
-  const { createSpace, spaces, getUserSpaces, joinSpace } = useSpace();
+  // const { createSpace, spaces, getUserSpaces, joinSpace } = useSpace();
   const [title, setTitle] = useState("");
   const [code, setCode] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -45,18 +44,7 @@ const Dashboard = () => {
   const [modalJoinVisible, setModalJoinVisible] = useState(false);
 
   const router = useRouter();
-  const auth = getAuth();
-  const currentUser = auth.currentUser;
-
-  useEffect(() => {
-    if (!currentUser?.uid) return;
-
-    // Call function from provider to listen for updates
-    const unsubscribe = getUserSpaces(currentUser.uid);
-
-    // Clean up listener when component unmounts
-    return () => unsubscribe();
-  }, [currentUser?.uid]);
+  console.log(user);
 
   const openModal = () => {
     setModalVisible(true);
@@ -83,61 +71,61 @@ const Dashboard = () => {
     setModalJoinVisible(false);
   };
 
-  const handleAddSpace = async () => {
-    if (!title.trim()) {
-      alert("Please enter a title");
-      return;
-    }
+  // const handleAddSpace = async () => {
+  //   if (!title.trim()) {
+  //     alert("Please enter a title");
+  //     return;
+  //   }
 
-    setIsLoading(true);
-    const res = await createSpace(title);
-    setIsLoading(false);
-    closeCreate();
-    setTitle("");
+  //   setIsLoading(true);
+  //   const res = await createSpace(title);
+  //   setIsLoading(false);
+  //   closeCreate();
+  //   setTitle("");
 
-    if (!res.success) {
-      console.log(res.msg || "Failed to create");
-    } else {
-      console.log("Created successfully!");
-    }
-  };
+  //   if (!res.success) {
+  //     console.log(res.msg || "Failed to create");
+  //   } else {
+  //     console.log("Created successfully!");
+  //   }
+  // };
 
-  const handleJoinSpace = async () => {
-    if (!currentUser) {
-      Alert.alert("You must be logged in to join a space.");
-      return;
-    }
+  // const handleJoinSpace = async () => {
+  //   if (!currentUser) {
+  //     Alert.alert("You must be logged in to join a space.");
+  //     return;
+  //   }
 
-    setIsLoading(true);
-    const res = await joinSpace(code.trim(), currentUser.uid);
-    setIsLoading(false);
-    closeJoin();
-    setCode("");
+  //   setIsLoading(true);
+  //   const res = await joinSpace(code.trim(), currentUser.uid);
+  //   setIsLoading(false);
+  //   closeJoin();
+  //   setCode("");
 
-    if (!res.success) {
-      console.log(res.msg || "Failed to join");
-    } else {
-      console.log("Joined successfully!");
-    }
-  };
+  //   if (!res.success) {
+  //     console.log(res.msg || "Failed to join");
+  //   } else {
+  //     console.log("Joined successfully!");
+  //   }
+  // };
 
   const spaceData = [
-    ...spaces,
-    // {
-    //   id: "1",
-    //   title: "Frequentia",
-    //   image: require("../../assets/images/onboarding1.png"),
-    // },
-    // {
-    //   id: "2",
-    //   title: "Cybernetics",
-    //   image: require("../../assets/images/onboarding2.png"),
-    // },
-    // {
-    //   id: "3",
-    //   title: "Student Council",
-    //   image: require("../../assets/images/onboarding3.png"),
-    // },
+    // ...spaces,
+    {
+      id: "1",
+      title: "Frequentia",
+      image: require("../../assets/images/onboarding1.png"),
+    },
+    {
+      id: "2",
+      title: "Cybernetics",
+      image: require("../../assets/images/onboarding2.png"),
+    },
+    {
+      id: "3",
+      title: "Student Council",
+      image: require("../../assets/images/onboarding3.png"),
+    },
   ];
 
   const taskData = [
@@ -258,7 +246,7 @@ const Dashboard = () => {
             <View style={styles.metricSection}>
               <MetricCards
                 title={"Active Tasks"}
-                value={"10"}
+                value={taskData?.length.toString()}
                 icon={"active"}
               />
               <MetricCards
@@ -477,7 +465,7 @@ const Dashboard = () => {
                   value={title}
                   onChangeText={setTitle}
                 />
-                <Button onPress={handleAddSpace} loading={isLoading}>
+                <Button onPress={() => {}} loading={isLoading}>
                   <Typo style={{ color: colors.white }}>Create</Typo>
                 </Button>
               </View>
@@ -532,7 +520,7 @@ const Dashboard = () => {
                   value={code}
                   onChangeText={setCode}
                 />
-                <Button onPress={handleJoinSpace} loading={isLoading}>
+                <Button onPress={() => {}} loading={isLoading}>
                   <Typo style={{ color: colors.white }}>Join</Typo>
                 </Button>
               </View>

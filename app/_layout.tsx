@@ -1,4 +1,4 @@
-// import { SpaceProvider } from "@/contexts/spaceContext";
+import { SpaceProvider } from "@/contexts/spaceContext";
 // import { TaskProvider } from "@/contexts/taskContext";
 import { AuthProvider } from "@/contexts/authContext";
 import ThemeProvider from "@/contexts/themeContext";
@@ -55,11 +55,11 @@ export default function RootLayout() {
   return (
     <ThemeProvider>
       <AuthProvider>
-        {/* <SpaceProvider> */}
-        {/* <TaskProvider> */}
-        <StackLayout />
-        {/* </TaskProvider> */}
-        {/* </SpaceProvider> */}
+        <SpaceProvider>
+          {/* <TaskProvider> */}
+          <StackLayout />
+          {/* </TaskProvider> */}
+        </SpaceProvider>
       </AuthProvider>
     </ThemeProvider>
   );

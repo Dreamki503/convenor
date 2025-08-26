@@ -146,28 +146,25 @@ export type ResponseType = {
 // spaces
 export type SpaceType = {
   id?: string;
-  title: string | null;
-  image?: any;
-  isPlus?: boolean;
+  name: string | null;
+  image_url?: any;
   refCode?: string | null;
   createdBy?: string | null;
-  members?: string[]
+  members?: number;
 } | null;
 
 export type SpaceContextType = {
   spaces: SpaceType[];
-  createSpace: (
-    title: string,
-  ) => Promise<{ success: boolean; msg?: string }>;
-  getUserSpaces: Function;
-  joinSpace: (
-    refCode: string,
-    uid: string,
-  ) => Promise<{ success: boolean; msg?: string }>;
-  deleteSpace: (
-    spaceID: string,
-  ) => Promise<{ success: boolean; msg?: string }>;
-  fetchMembers: Function;
+  createSpace: Function;
+  getSpaces: Function;
+  // joinSpace: (
+  //   refCode: string,
+  //   uid: string,
+  // ) => Promise<{ success: boolean; msg?: string }>;
+  // deleteSpace: (
+  //   spaceID: string,
+  // ) => Promise<{ success: boolean; msg?: string }>;
+  // fetchMembers: Function;
   // updateSpaceData: (spaceId: string) => Promise<void>;
 };
 

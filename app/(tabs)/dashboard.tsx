@@ -4,15 +4,16 @@ import ScreenWrapper from "@/components/ScreenWrapper";
 import SpaceCard from "@/components/SpaceCard";
 import TaskCard from "@/components/taskCard";
 import Typo from "@/components/Typo";
+import { supabase } from "@/config/supabaseClient";
 import { colors, radius, spacingX, spacingY } from "@/constants/theme";
 import { useAuth } from "@/contexts/authContext";
-// import { useSpace } from "@/contexts/spaceContext";
+import { useSpace } from "@/contexts/spaceContext";
 import { ThemeContext } from "@/contexts/themeContext";
+import { SpaceType } from "@/types";
 import { scale, verticalScale } from "@/utils/styling";
 import { useRouter } from "expo-router";
-// import { getAuth } from "firebase/auth";
 import * as Icons from "phosphor-react-native";
-import React, { useContext, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import {
   Dimensions,
   FlatList,
@@ -35,16 +36,43 @@ type MetricProps = {
 const Dashboard = () => {
   const { currentTheme } = useContext(ThemeContext);
   const { user } = useAuth();
-  // const { createSpace, spaces, getUserSpaces, joinSpace } = useSpace();
+  const { createSpace, getSpaces } = useSpace();
   const [title, setTitle] = useState("");
   const [code, setCode] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
   const [modalCreateVisible, setModalCreateVisible] = useState(false);
   const [modalJoinVisible, setModalJoinVisible] = useState(false);
+  const [communityData, setCommunityData] = useState<SpaceType[]>([]);
 
   const router = useRouter();
-  console.log(user);
+
+  useEffect(() => {
+    const fetchSpaces = async () => {
+      const data = await getSpaces(); // getSpaces returns array
+      setCommunityData(data);
+    };
+    fetchSpaces();
+
+    const subscription = supabase
+      .channel(`public:community_members:user_id=eq.${user?.uid}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "community_members",
+          filter: `user_id=eq.${user?.uid}`,
+        },
+        () => fetchSpaces() // refetch communities when a new row is inserted
+      )
+      .subscribe();
+
+    // Cleanup subscription on unmount
+    return () => {
+      supabase.removeChannel(subscription);
+    };
+  }, []);
 
   const openModal = () => {
     setModalVisible(true);
@@ -71,24 +99,24 @@ const Dashboard = () => {
     setModalJoinVisible(false);
   };
 
-  // const handleAddSpace = async () => {
-  //   if (!title.trim()) {
-  //     alert("Please enter a title");
-  //     return;
-  //   }
+  const handleAddSpace = async () => {
+    if (!title.trim()) {
+      alert("Please enter a title");
+      return;
+    }
 
-  //   setIsLoading(true);
-  //   const res = await createSpace(title);
-  //   setIsLoading(false);
-  //   closeCreate();
-  //   setTitle("");
+    setIsLoading(true);
+    const res = await createSpace(title, user?.uid);
+    setIsLoading(false);
+    closeCreate();
+    setTitle("");
 
-  //   if (!res.success) {
-  //     console.log(res.msg || "Failed to create");
-  //   } else {
-  //     console.log("Created successfully!");
-  //   }
-  // };
+    if (!res.success) {
+      console.log(res.msg || "Failed to create");
+    } else {
+      console.log("Created successfully!");
+    }
+  };
 
   // const handleJoinSpace = async () => {
   //   if (!currentUser) {
@@ -109,24 +137,24 @@ const Dashboard = () => {
   //   }
   // };
 
-  const spaceData = [
-    // ...spaces,
-    {
-      id: "1",
-      title: "Frequentia",
-      image: require("../../assets/images/onboarding1.png"),
-    },
-    {
-      id: "2",
-      title: "Cybernetics",
-      image: require("../../assets/images/onboarding2.png"),
-    },
-    {
-      id: "3",
-      title: "Student Council",
-      image: require("../../assets/images/onboarding3.png"),
-    },
-  ];
+  // const communityData = [
+  //   ...communities,
+  //   {
+  //     id: "1",
+  //     title: "Frequentia",
+  //     image: require("../../assets/images/onboarding1.png"),
+  //   },
+  //   {
+  //     id: "2",
+  //     title: "Cybernetics",
+  //     image: require("../../assets/images/onboarding2.png"),
+  //   },
+  //   {
+  //     id: "3",
+  //     title: "Student Council",
+  //     image: require("../../assets/images/onboarding3.png"),
+  //   },
+  // ];
 
   const taskData = [
     {
@@ -234,7 +262,7 @@ const Dashboard = () => {
             <View style={styles.metricSection}>
               <MetricCards
                 title={"Active Spaces"}
-                value={spaceData?.length.toString()}
+                value={communityData?.length.toString()}
                 icon={"spaces"}
               />
               <MetricCards
@@ -315,7 +343,7 @@ const Dashboard = () => {
           <View style={styles.itemContainer}>
             <View style={styles.itemHeader}>
               <Typo size={24} fontWeight={"600"}>
-                Spaces
+                Communities
               </Typo>
               <TouchableOpacity
                 onPress={openModal}
@@ -332,7 +360,7 @@ const Dashboard = () => {
               </TouchableOpacity>
             </View>
             <FlatList
-              data={spaceData}
+              data={communityData}
               keyExtractor={(item, index) =>
                 item?.id?.toString() ?? `empty-${index}`
               }
@@ -341,8 +369,8 @@ const Dashboard = () => {
 
                 return (
                   <SpaceCard
-                    title={item.title}
-                    image={item.image}
+                    title={item.name}
+                    image={item.image_url}
                     onPress={() =>
                       router.push({
                         pathname: "/(modals)/spaceModal",
@@ -465,7 +493,7 @@ const Dashboard = () => {
                   value={title}
                   onChangeText={setTitle}
                 />
-                <Button onPress={() => {}} loading={isLoading}>
+                <Button onPress={handleAddSpace} loading={isLoading}>
                   <Typo style={{ color: colors.white }}>Create</Typo>
                 </Button>
               </View>

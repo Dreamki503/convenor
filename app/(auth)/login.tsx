@@ -17,7 +17,6 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const router = useRouter();
   const { login, user } = useAuth();
-  console.log(user);
 
   const handleSubmit = async () => {
     if (!email || !password) {

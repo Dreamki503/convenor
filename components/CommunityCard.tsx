@@ -1,6 +1,6 @@
 import { colors, radius, spacingX, spacingY } from "@/constants/theme";
 import { ThemeContext } from "@/contexts/themeContext";
-import { getSpaceImage } from "@/services/imageServices";
+import { getCommunityImage } from "@/services/imageServices";
 import { SpaceProps } from "@/types";
 import { verticalScale } from "@/utils/styling";
 import { Image } from "expo-image";
@@ -9,7 +9,7 @@ import React, { useContext } from "react";
 import { StyleSheet, TouchableOpacity, View } from "react-native";
 import Typo from "./Typo";
 
-const SpaceCard = ({ title, image, onPress }: SpaceProps) => {
+const CommunityCard = ({ title, image, onPress }: SpaceProps) => {
   const { currentTheme } = useContext(ThemeContext);
 
   return (
@@ -25,7 +25,7 @@ const SpaceCard = ({ title, image, onPress }: SpaceProps) => {
     >
       <View style={styles.imageContainer}>
         <Image
-          source={getSpaceImage(image)}
+          source={getCommunityImage(image)}
           style={styles.image}
           contentFit="cover"
           transition={100}
@@ -58,7 +58,7 @@ const SpaceCard = ({ title, image, onPress }: SpaceProps) => {
   );
 };
 
-export default SpaceCard;
+export default CommunityCard;
 
 const styles = StyleSheet.create({
   card: {

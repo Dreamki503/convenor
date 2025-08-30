@@ -20,6 +20,12 @@ export type ModalWrapperProps = {
   bg?: string;
 }
 
+export type MetricProps = {
+  icon: string;
+  value: string;
+  title: string;
+};
+
 export interface OnboardingData {
   id: number;
   image: any;
@@ -58,7 +64,7 @@ export type accountOptionType = {
 }
 
 export type HeaderProps = {
-  title?: string;
+  title?: string | string[];
   style?: ViewStyle;
   leftIcon?: ReactNode;
   rightIcon?: ReactNode;
@@ -144,19 +150,19 @@ export type ResponseType = {
 };
 
 // spaces
-export type SpaceType = {
+export type CommunityType = {
   id?: string;
   name: string | null;
   image_url?: any;
-  refCode?: string | null;
+  ref_code?: string | null;
   createdBy?: string | null;
-  members?: number;
+  num_members?: number;
 } | null;
 
-export type SpaceContextType = {
-  spaces: SpaceType[];
-  createSpace: Function;
-  getSpaces: Function;
+export type CommunityContextType = {
+  // community: CommunityType[];
+  createCommunity: Function;
+  getCommunities: Function;
   // joinSpace: (
   //   refCode: string,
   //   uid: string,

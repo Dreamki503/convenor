@@ -1,6 +1,6 @@
-import { SpaceProvider } from "@/contexts/spaceContext";
 // import { TaskProvider } from "@/contexts/taskContext";
 import { AuthProvider } from "@/contexts/authContext";
+import { CommunityProvider } from "@/contexts/communityContext";
 import ThemeProvider from "@/contexts/themeContext";
 import { Stack } from "expo-router";
 import * as Updates from "expo-updates";
@@ -11,6 +11,8 @@ const StackLayout = () => {
   return (
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="index" />
+      <Stack.Screen name="(tabs)" />
+      <Stack.Screen name="(drawer)" />
     </Stack>
   );
 };
@@ -55,11 +57,11 @@ export default function RootLayout() {
   return (
     <ThemeProvider>
       <AuthProvider>
-        <SpaceProvider>
+        <CommunityProvider>
           {/* <TaskProvider> */}
           <StackLayout />
           {/* </TaskProvider> */}
-        </SpaceProvider>
+        </CommunityProvider>
       </AuthProvider>
     </ThemeProvider>
   );

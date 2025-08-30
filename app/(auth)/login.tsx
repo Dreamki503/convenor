@@ -1,4 +1,3 @@
-import BackButton from "@/components/BackButton";
 import Button from "@/components/Button";
 import Input from "@/components/Input";
 import ScreenWrapper from "@/components/ScreenWrapper";
@@ -31,9 +30,9 @@ export default function Login() {
   return (
     <ScreenWrapper>
       <View style={styles.container}>
-        <BackButton iconSize={28} />
+        {/* <BackButton iconSize={28} /> */}
 
-        <View style={{ gap: 5, marginTop: spacingY._20 }}>
+        <View style={{ gap: 5, marginTop: spacingY._40 + 20 }}>
           <Typo size={30} fontWeight={"800"}>
             Hey,
           </Typo>

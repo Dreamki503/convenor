@@ -1,15 +1,15 @@
 import Button from "@/components/Button";
+import CommunityCard from "@/components/CommunityCard";
 import Input from "@/components/Input";
 import ScreenWrapper from "@/components/ScreenWrapper";
-import SpaceCard from "@/components/SpaceCard";
 import TaskCard from "@/components/taskCard";
 import Typo from "@/components/Typo";
 import { supabase } from "@/config/supabaseClient";
 import { colors, radius, spacingX, spacingY } from "@/constants/theme";
 import { useAuth } from "@/contexts/authContext";
-import { useSpace } from "@/contexts/spaceContext";
+import { useCommunity } from "@/contexts/communityContext";
 import { ThemeContext } from "@/contexts/themeContext";
-import { SpaceType } from "@/types";
+import { CommunityType, MetricProps } from "@/types";
 import { scale, verticalScale } from "@/utils/styling";
 import { useRouter } from "expo-router";
 import * as Icons from "phosphor-react-native";
@@ -27,29 +27,23 @@ import {
 
 const { height } = Dimensions.get("window");
 
-type MetricProps = {
-  icon: string;
-  value: string;
-  title: string;
-};
-
 const Dashboard = () => {
   const { currentTheme } = useContext(ThemeContext);
   const { user } = useAuth();
-  const { createSpace, getSpaces } = useSpace();
+  const { getCommunities, createCommunity } = useCommunity();
   const [title, setTitle] = useState("");
   const [code, setCode] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
   const [modalCreateVisible, setModalCreateVisible] = useState(false);
   const [modalJoinVisible, setModalJoinVisible] = useState(false);
-  const [communityData, setCommunityData] = useState<SpaceType[]>([]);
+  const [communityData, setCommunityData] = useState<CommunityType[]>([]);
 
   const router = useRouter();
 
   useEffect(() => {
     const fetchSpaces = async () => {
-      const data = await getSpaces(); // getSpaces returns array
+      const data = await getCommunities(); // getSpaces returns array
       setCommunityData(data);
     };
     fetchSpaces();
@@ -106,7 +100,7 @@ const Dashboard = () => {
     }
 
     setIsLoading(true);
-    const res = await createSpace(title, user?.uid);
+    const res = await createCommunity(title, user?.uid);
     setIsLoading(false);
     closeCreate();
     setTitle("");
@@ -182,7 +176,7 @@ const Dashboard = () => {
 
   const getIconComponent = (iconName: string) => {
     switch (iconName) {
-      case "spaces":
+      case "communities":
         return <Icons.UsersIcon size={24} color="#4C6FFF" weight="regular" />;
       case "completed":
         return (
@@ -261,9 +255,9 @@ const Dashboard = () => {
           <View style={styles.metricsContainer}>
             <View style={styles.metricSection}>
               <MetricCards
-                title={"Active Spaces"}
+                title={"Active Communities"}
                 value={communityData?.length.toString()}
-                icon={"spaces"}
+                icon={"communities"}
               />
               <MetricCards
                 title={"Completed Tasks"}
@@ -320,8 +314,7 @@ const Dashboard = () => {
                     status={item.status}
                     onPress={() =>
                       router.push({
-                        pathname: "/(modals)/spaceModal",
-                        params: { spaceId: item.id },
+                        pathname: "/(drawer)/communityDashboard",
                       })
                     }
                   />
@@ -368,13 +361,19 @@ const Dashboard = () => {
                 if (!item) return null;
 
                 return (
-                  <SpaceCard
+                  <CommunityCard
                     title={item.name}
                     image={item.image_url}
                     onPress={() =>
                       router.push({
-                        pathname: "/(modals)/spaceModal",
-                        params: { spaceId: item.id },
+                        pathname: "/(drawer)/communityDashboard",
+                        params: {
+                          communityId: item.id,
+                          name: item.name,
+                          refCode: item.ref_code,
+                          image: item.image_url,
+                          members: item.num_members,
+                        },
                       })
                     }
                   />

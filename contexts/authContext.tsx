@@ -67,7 +67,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   const signOut = async () => {
     const { error } = await supabase.auth.signOut();
     if (!error) {
-      router.replace("/(auth)/onboarding");
+      router.replace("/(auth)/login");
     } else {
       console.log("Error logging out");
     }

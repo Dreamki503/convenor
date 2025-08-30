@@ -48,7 +48,9 @@ export default function index() {
   }, [router]);
 
   return (
-    <ScreenWrapper style={{ backgroundColor: colors.primary }}>
+    <ScreenWrapper
+      style={{ backgroundColor: colors.primary, paddingTop: 0, marginTop: 0 }}
+    >
       <View style={styles.container}>
         <Image
           style={styles.logo}

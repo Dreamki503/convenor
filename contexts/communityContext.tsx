@@ -1,22 +1,21 @@
 import { supabase } from "@/config/supabaseClient";
-import { SpaceContextType, SpaceType } from "@/types";
-import { createContext, useContext, useState } from "react";
+import { CommunityContextType } from "@/types";
+import { createContext, useContext } from "react";
 import { useAuth } from "./authContext";
 
 // initialize the context
-const SpaceContext = createContext<SpaceContextType | null>(null);
+const communityContext = createContext<CommunityContextType | null>(null);
 
-export const SpaceProvider: React.FC<{ children: React.ReactNode }> = ({
+export const CommunityProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
   const { user } = useAuth();
-  const [spaces, setSpaces] = useState<SpaceType[]>([]);
 
   function generateRefCode() {
     return Math.floor(100000 + Math.random() * 900000).toString();
   }
 
-  const createSpace = async (title: string, created_by: string) => {
+  const createCommunity = async (title: string, created_by: string) => {
     const refCode = generateRefCode();
 
     const { data, error } = await supabase
@@ -37,7 +36,7 @@ export const SpaceProvider: React.FC<{ children: React.ReactNode }> = ({
     }
   };
 
-  const getSpaces = async () => {
+  const getCommunities = async () => {
     const { data, error } = await supabase
       .from("community_members")
       .select(
@@ -47,7 +46,8 @@ export const SpaceProvider: React.FC<{ children: React.ReactNode }> = ({
         name,
         image_url,
         ref_code,
-        created_by
+        created_by,
+        num_members
       )
     `
       )
@@ -63,21 +63,20 @@ export const SpaceProvider: React.FC<{ children: React.ReactNode }> = ({
     }
   };
 
-  const contextValue: SpaceContextType = {
-    spaces,
-    createSpace,
-    getSpaces,
+  const contextValue: CommunityContextType = {
+    createCommunity,
+    getCommunities,
   };
 
   return (
-    <SpaceContext.Provider value={contextValue}>
+    <communityContext.Provider value={contextValue}>
       {children}
-    </SpaceContext.Provider>
+    </communityContext.Provider>
   );
 };
 
-export const useSpace = (): SpaceContextType => {
-  const context = useContext(SpaceContext);
+export const useCommunity = (): CommunityContextType => {
+  const context = useContext(communityContext);
   if (!context) {
     throw new Error("useSpace must be wrapped inside SpaceProvider");
   }
